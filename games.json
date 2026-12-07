@@ -1,0 +1,41 @@
+[
+  {
+    "id": "cyber-protocol-unity",
+    "title": "Cyber Protocol: Zero",
+    "engine": "unity-webgl",
+    "status": "coming-soon",
+    "cats": ["Action", "Shooter"],
+    "tags": ["unity", "webgl", "mobile"],
+    "orientation": "landscape",
+    "input": "touch",
+    "desc": "Tactical mobile action shooter built in Unity — WebGL build uploading soon.",
+    "controls": "Touch twin-stick on mobile; WASD + mouse on desktop.",
+    "added": "2026-12-07"
+  },
+  {
+    "id": "velocity-rush-unity",
+    "title": "Velocity Rush 3D",
+    "engine": "unity-webgl",
+    "status": "coming-soon",
+    "cats": ["Racing", "Arcade"],
+    "tags": ["unity", "webgl", "3d", "portrait"],
+    "orientation": "portrait",
+    "input": "swipe",
+    "desc": "High-speed vertical highway racer built in Unity — WebGL build uploading soon.",
+    "controls": "Swipe left/right to change lanes and tap for nitro.",
+    "added": "2026-12-07"
+  },
+  {
+    "id": "dungeon-spark-unity",
+    "title": "Dungeon Spark",
+    "engine": "unity-webgl",
+    "status": "coming-soon",
+    "cats": ["Strategy", "Runner"],
+    "tags": ["unity", "webgl", "roguelike"],
+    "orientation": "portrait",
+    "input": "one-tap",
+    "desc": "One-handed portrait crawler built in Unity — WebGL build uploading soon.",
+    "controls": "Tap to dash and trigger abilities.",
+    "added": "2026-12-07"
+  }
+]

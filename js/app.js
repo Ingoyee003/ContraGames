@@ -1,0 +1,840 @@
+/* ContraGames Mobile Web Gaming Platform — Portal Router & Unity WebGL Loader */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('cg:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('cg:' + k, JSON.stringify(v)); } catch {} }
+  };
+
+  const GENRES = [
+    { name: 'Action', hue: 12 },
+    { name: 'Racing', hue: 24 },
+    { name: 'Shooter', hue: 235 },
+    { name: 'Arcade', hue: 162 },
+    { name: 'Runner', hue: 192 },
+    { name: 'Puzzle', hue: 274 },
+    { name: 'Sports', hue: 142 },
+    { name: 'Strategy', hue: 215 },
+    { name: 'Casual', hue: 325 },
+    { name: 'Multiplayer', hue: 46 }
+  ];
+
+  const HEART_SVG = '<svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5Z"/></svg>';
+  const app = $('#app');
+
+  let MANIFEST = [];
+  let DRAFTS = store.get('drafts', []);
+  let favs = new Set(store.get('favs', []));
+  let likes = new Set(store.get('likes', []));
+  let recent = store.get('recent', []);
+
+  const state = {
+    view: 'home',
+    q: '',
+    cat: 'all',
+    orient: 'any',
+    sort: 'featured'
+  };
+
+  const PREVIEW_TEMPLATE = prep({
+    id: 'preview-stage',
+    isPreview: true,
+    title: 'Unity WebGL Player Stage',
+    engine: 'unity-webgl',
+    status: 'live',
+    cats: ['Action', 'Arcade'],
+    tags: ['unity', 'webgl', 'sandbox'],
+    orientation: 'portrait',
+    input: 'touch',
+    src: 'games/_template-unity-webgl/index.html',
+    desc: 'Interactive preview of the ContraGames Unity WebGL iframe container, Phone Frame toggle, and Fullscreen theater mode.',
+    controls: 'Touch, mouse, gamepad, and keyboard inputs are forwarded directly to your Unity WebGL build.',
+    added: '2026-12-07',
+    hue: [224, 278]
+  });
+
+  function prep(g) {
+    const copy = { ...g };
+    copy.cats = Array.isArray(copy.cats) && copy.cats.length ? copy.cats : [copy.cat || 'Action'];
+    copy.tags = Array.isArray(copy.tags) ? copy.tags : [];
+    copy.orientation = copy.orientation || 'landscape';
+    copy.input = copy.input || 'touch';
+    copy.status = copy.status || (copy.src ? 'live' : 'coming-soon');
+    copy.engine = copy.engine || 'unity-webgl';
+    copy.rating = Number(copy.rating) || 95;
+    copy.plays = Number(copy.plays) || 0;
+    copy.hue = Array.isArray(copy.hue) && copy.hue.length === 2 ? copy.hue : [hash(copy.id) % 360, (hash(copy.id) + 56) % 360];
+    copy._t = norm(copy.title);
+    copy._s = norm([copy.title, copy.cats.join(' '), copy.tags.join(' '), copy.engine].join(' '));
+    copy._d = copy.added ? Date.parse(copy.added) || 0 : 0;
+    return copy;
+  }
+
+  function allEntries() {
+    const map = new Map();
+    MANIFEST.forEach(item => { if (item && item.id) map.set(item.id, prep(item)); });
+    DRAFTS.forEach(item => { if (item && item.id) map.set(item.id, prep({ ...item, isDraft: true })); });
+    return [...map.values()];
+  }
+
+  const liveGames = () => allEntries().filter(g => g.status === 'live' && g.src);
+  const upcomingGames = () => allEntries().filter(g => g.status !== 'live' || !g.src);
+  const findById = id => (id === PREVIEW_TEMPLATE.id ? PREVIEW_TEMPLATE : allEntries().find(g => g.id === id) || null);
+
+  function toast(msg) {
+    const stack = $('#toast-stack');
+    const item = document.createElement('div');
+    item.className = 'toast';
+    item.textContent = msg;
+    stack.appendChild(item);
+    setTimeout(() => item.remove(), 2400);
+  }
+
+  function syncBadges() {
+    const n = favs.size;
+    $('#saved-count').textContent = n;
+    $('#top-saved-count').textContent = n;
+  }
+
+  function toggleFav(id) {
+    if (favs.has(id)) { favs.delete(id); toast('Removed from Saved Games'); }
+    else { favs.add(id); toast('Saved to Favorites'); }
+    store.set('favs', [...favs]);
+    syncBadges();
+  }
+
+  function coverMarkup(g) {
+    const inner = g.thumb
+      ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)}" loading="lazy" decoding="async">`
+      : `<span class="init">${esc(g.title.slice(0, 2).toUpperCase())}</span>`;
+    const isSoon = g.status !== 'live' || !g.src;
+    const badges = [
+      `<span class="mini-tag">${g.orientation === 'portrait' ? '9:16' : '16:9'}</span>`,
+      `<span class="mini-tag unity">${g.engine === 'unity-webgl' ? 'UNITY' : 'HTML5'}</span>`,
+      isSoon ? '<span class="mini-tag soon">SOON</span>' : (g.hot ? '<span class="mini-tag hot">HOT</span>' : '')
+    ].filter(Boolean).join('');
+    return `
+      <div class="cover" style="--h1:${g.hue[0]};--h2:${g.hue[1]}">
+        <div class="badge-row">${badges}</div>
+        ${inner}
+        <span class="play-hover">${isSoon ? 'PREVIEW DETAILS' : 'PLAY NOW'}</span>
+      </div>`;
+  }
+
+  function cardEl(g) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const isSoon = g.status !== 'live' || !g.src;
+    card.innerHTML = `
+      <a class="card-link" href="#play-${esc(g.id)}">
+        ${coverMarkup(g)}
+        <div class="card-meta">
+          <h3>${esc(g.title)}</h3>
+          <div class="card-sub">
+            <span>${esc(g.cats[0])} · ${esc(g.input)}</span>
+            <span class="card-stat">${isSoon ? 'WebGL Soon' : g.rating + '%'}</span>
+          </div>
+        </div>
+      </a>
+      <button class="fav-btn" type="button" aria-label="Favorite ${esc(g.title)}" aria-pressed="${favs.has(g.id)}">${HEART_SVG}</button>`;
+    card.querySelector('.fav-btn').addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFav(g.id);
+      e.currentTarget.setAttribute('aria-pressed', String(favs.has(g.id)));
+    });
+    return card;
+  }
+
+  function genreCounts(pool) {
+    const counts = Object.fromEntries(GENRES.map(g => [g.name, 0]));
+    pool.forEach(item => item.cats.forEach(c => { counts[c] = (counts[c] || 0) + 1; }));
+    return counts;
+  }
+
+  function filterList(pool) {
+    const toks = norm(state.q).split(/\s+/).filter(Boolean);
+    let out = pool.filter(g => {
+      if (state.view === 'saved' && !favs.has(g.id)) return false;
+      if (state.cat !== 'all' && !g.cats.includes(state.cat)) return false;
+      if (state.orient !== 'any' && g.orientation !== state.orient) return false;
+      return true;
+    });
+    if (toks.length) {
+      out = out.filter(g => toks.every(t => g._s.includes(t)));
+    }
+    const sortMode = state.view === 'trending' ? 'plays' : (state.view === 'new' ? 'new' : state.sort);
+    if (sortMode === 'az') out.sort((a, b) => a._t.localeCompare(b._t));
+    else if (sortMode === 'new') out.sort((a, b) => b._d - a._d);
+    else if (sortMode === 'plays') out.sort((a, b) => b.plays - a.plays);
+    else if (sortMode === 'top') out.sort((a, b) => b.rating - a.rating);
+    else out.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.plays - a.plays);
+    return out;
+  }
+
+  function syncSidebar() {
+    $$('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === state.view && state.cat === 'all'));
+    $$('[data-orient]').forEach(b => b.setAttribute('aria-pressed', String(state.orient === b.dataset.orient)));
+    $$('[data-dock]').forEach(b => b.classList.toggle('active', b.dataset.dock === state.view));
+
+    const counts = genreCounts(allEntries());
+    const sideCats = $('#side-cats');
+    sideCats.innerHTML = '';
+    Object.entries(counts).forEach(([cat, n]) => {
+      const btn = document.createElement('button');
+      btn.className = 'side-link' + (state.cat === cat ? ' active' : '');
+      btn.type = 'button';
+      btn.innerHTML = `<span>${esc(cat)}</span><em class="side-badge">${n}</em>`;
+      btn.addEventListener('click', () => {
+        state.view = 'home';
+        state.cat = state.cat === cat ? 'all' : cat;
+        closeMobileNav();
+        location.hash = 'home';
+        renderHome();
+      });
+      sideCats.appendChild(btn);
+    });
+  }
+
+  /* ---------- Home / Discover View ---------- */
+  function renderHome() {
+    syncSidebar();
+    const live = liveGames();
+    const upcoming = upcomingGames();
+    const spot = live.find(g => g.featured) || live[0] || null;
+    const recentItems = recent.map(findById).filter(g => g && !g.isPreview && g.status === 'live').slice(0, 6);
+    const counts = genreCounts(allEntries());
+
+    const titleMap = {
+      home: state.q ? `Search: "${state.q}"` : (state.cat === 'all' ? 'Playable Mobile Games' : `${state.cat} Games`),
+      trending: 'Hot & Trending Games',
+      new: 'New Releases',
+      saved: 'Saved Games'
+    };
+    const showHero = state.view === 'home' && !state.q && state.cat === 'all' && state.orient === 'any';
+
+    app.innerHTML = `
+      ${showHero ? `
+      <section class="bento" aria-label="Platform Spotlight">
+        ${spot ? `
+        <div class="hero-spot" style="--spot-h1:${spot.hue[0]};--spot-h2:${spot.hue[1]}">
+          <div class="hero-top">
+            <span class="spot-pill">FEATURED GAME</span>
+            <span class="spot-meta-tag">${spot.orientation === 'portrait' ? '9:16 Portrait' : '16:9 Landscape'}</span>
+            <span class="spot-meta-tag">${esc(spot.cats.join(' / '))}</span>
+            <span class="spot-meta-tag">0 MB Download</span>
+          </div>
+          <div class="hero-body">
+            <h1>Play <span>${esc(spot.title)}</span> Now.</h1>
+            <p>${esc(spot.desc || 'Instant browser play with zero downloads on phone, tablet, and PC.')}</p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#play-${esc(spot.id)}">Play in Browser &rarr;</a>
+            <a class="btn-secondary" href="#studio">Upload Unity WebGL</a>
+          </div>
+        </div>` : `
+        <div class="hero-spot" style="--spot-h1:14;--spot-h2:234">
+          <div class="hero-top">
+            <span class="spot-pill">MOBILE GAMES PLATFORM</span>
+            <span class="spot-meta-tag">Unity WebGL Ready</span>
+            <span class="spot-meta-tag">0 MB Download</span>
+            <span class="spot-meta-tag">Phone · Tablet · PC</span>
+          </div>
+          <div class="hero-body">
+            <h1>Mobile Games. <span>Instant Browser Play.</span></h1>
+            <p>Play every game directly on the website—no app store, no APK, no downloads. Built for your Unity WebGL mobile releases.</p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#studio">Upload First Unity Game &rarr;</a>
+            <a class="btn-secondary" href="#play-preview-stage">Preview WebGL Player</a>
+          </div>
+        </div>`}
+        <div class="bento-side">
+          <a class="bento-tile hot-tile" href="#play-preview-stage">
+            <div>
+              <span class="tile-kicker">WEBGL PLAYER STAGE</span>
+              <h3>Phone Frame &amp; Fullscreen</h3>
+              <p>Switch between 9:16 handheld mode and 16:9 theater with touch, gamepad, and gyro support.</p>
+            </div>
+            <div class="tile-foot"><span>Test Player Container</span><span>Open Stage &rarr;</span></div>
+          </a>
+          <a class="bento-tile accent-tile" href="#studio">
+            <div>
+              <span class="tile-kicker">CREATOR STUDIO</span>
+              <h3>Unity WebGL Pipeline</h3>
+              <p>Drop exported Unity WebGL builds into <code>games/</code> and publish via <code>games.json</code>.</p>
+            </div>
+            <div class="tile-foot"><span>${live.length} Live · ${upcoming.length} Queued</span><span>Open Studio &rarr;</span></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="pillars" aria-label="Platform Highlights">
+        <div class="pillar"><div class="pillar-ico">&#9889;</div><div><b>Zero Downloads</b><span>Play Unity WebGL directly in browser</span></div></div>
+        <div class="pillar"><div class="pillar-ico">&#128241;</div><div><b>Mobile-First Controls</b><span>Portrait 9:16 &amp; Landscape 16:9</span></div></div>
+        <div class="pillar"><div class="pillar-ico">&#127918;</div><div><b>Unity WebGL Ready</b><span>Gzip &amp; Brotli headers configured</span></div></div>
+        <div class="pillar"><div class="pillar-ico">&#128190;</div><div><b>Instant Library</b><span>Search, genres, favorites &amp; history</span></div></div>
+      </section>` : ''}
+
+      ${recentItems.length && showHero ? `
+      <section aria-label="Continue Playing">
+        <div class="section-head"><h2>Continue Playing</h2></div>
+        <div class="grid compact" id="recent-grid"></div>
+      </section>` : ''}
+
+      <nav class="rail" id="rail" aria-label="Categories"></nav>
+
+      <div class="section-head">
+        <h2>${esc(titleMap[state.view] || 'Playable Mobile Games')}</h2>
+        <div class="filters">
+          <select id="f-orient" aria-label="Filter by screen orientation">
+            <option value="any">Any Screen</option>
+            <option value="portrait">Portrait (9:16)</option>
+            <option value="landscape">Landscape (16:9)</option>
+          </select>
+          <select id="f-sort" aria-label="Sort games">
+            <option value="featured">Featured</option>
+            <option value="plays">Most Played</option>
+            <option value="top">Top Rated</option>
+            <option value="new">Newest</option>
+            <option value="az">A to Z</option>
+          </select>
+          <span class="count-pill" id="count-pill"></span>
+        </div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      ${upcoming.length && state.view !== 'saved' ? `
+      <section aria-label="Upcoming Unity WebGL Games">
+        <div class="section-head">
+          <h2>Upcoming Unity WebGL Drops</h2>
+          <span class="count-pill">${upcoming.length} queued</span>
+        </div>
+        <div class="grid" id="upcoming-grid"></div>
+      </section>` : ''}
+
+      ${showHero ? `
+      <section aria-label="Browse by Genre">
+        <div class="section-head"><h2>Browse Mobile Genres</h2></div>
+        <div class="genre-cards" id="genre-cards">
+          ${GENRES.map(gn => `
+            <button class="genre-card" type="button" data-g="${esc(gn.name)}" style="--gh:${gn.hue}">
+              <strong>${esc(gn.name)}</strong>
+              <span>${counts[gn.name] || 0} ${counts[gn.name] === 1 ? 'game' : 'games'}</span>
+            </button>`).join('')}
+        </div>
+      </section>` : ''}
+
+      <aside class="ad-slot" aria-label="Ad Banner Placement">
+        <span>AD BANNER SLOT · 728&times;90 / MOBILE 320&times;50</span>
+        <span>Ready for AdSense / Web Game Monetization</span>
+      </aside>
+    `;
+
+    if (recentItems.length && showHero) {
+      const rg = $('#recent-grid');
+      recentItems.forEach(g => rg.appendChild(cardEl(g)));
+    }
+
+    // Category rail
+    const rail = $('#rail');
+    const railItems = [['all', 'All Games', allEntries().length], ...GENRES.map(g => [g.name, g.name, counts[g.name] || 0])];
+    railItems.forEach(([key, label, n]) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.cat === key));
+      b.innerHTML = `${esc(label)} <small>${n}</small>`;
+      b.addEventListener('click', () => { state.cat = key; renderHome(); });
+      rail.appendChild(b);
+    });
+
+    if ($('#genre-cards')) {
+      $$('#genre-cards .genre-card').forEach(btn => {
+        btn.addEventListener('click', () => { state.cat = btn.dataset.g; renderHome(); });
+      });
+    }
+
+    const fo = $('#f-orient'), fs = $('#f-sort');
+    fo.value = state.orient; fs.value = state.sort;
+    fo.addEventListener('change', e => { state.orient = e.target.value; paintCatalog(); syncSidebar(); });
+    fs.addEventListener('change', e => { state.sort = e.target.value; paintCatalog(); });
+
+    paintCatalog();
+  }
+
+  function paintCatalog() {
+    const grid = $('#grid');
+    if (!grid) return;
+    const pool = state.view === 'saved' ? allEntries() : liveGames();
+    const list = filterList(pool);
+    $('#count-pill').textContent = `${list.length} ${list.length === 1 ? 'game' : 'games'}`;
+    grid.innerHTML = '';
+
+    if (!list.length) {
+      const hasAnyLive = liveGames().length > 0;
+      grid.innerHTML = `
+        <div class="empty-box">
+          <h3>${state.view === 'saved' ? 'No Saved Games Yet' : (hasAnyLive ? 'No Matching Live Games' : 'Ready for Your Unity WebGL Games')}</h3>
+          <p>${state.view === 'saved'
+            ? 'Tap the heart icon on any game card to save it here.'
+            : (hasAnyLive
+              ? 'Try clearing your search or changing the orientation or genre filters.'
+              : 'No playable Unity WebGL builds are uploaded yet. Use Creator Studio to register your first Unity WebGL export or test the WebGL player stage.')}</p>
+          <div class="empty-actions">
+            ${!hasAnyLive && state.view !== 'saved'
+              ? '<a class="btn-primary" href="#studio">Upload Unity WebGL</a><a class="btn-secondary" href="#play-preview-stage">Test WebGL Player</a>'
+              : '<button class="btn-primary" id="reset-filters" type="button">Reset Filters</button>'}
+          </div>
+        </div>`;
+      if ($('#reset-filters')) {
+        $('#reset-filters').addEventListener('click', () => {
+          state.view = 'home'; state.q = ''; state.cat = 'all'; state.orient = 'any';
+          $('#q').value = ''; $('#q-clear').hidden = true;
+          location.hash = 'home';
+          renderHome();
+        });
+      }
+    } else {
+      const frag = document.createDocumentFragment();
+      list.forEach(g => frag.appendChild(cardEl(g)));
+      grid.appendChild(frag);
+    }
+
+    const upGrid = $('#upcoming-grid');
+    if (upGrid) {
+      upGrid.innerHTML = '';
+      const upList = filterList(upcomingGames());
+      upGrid.closest('section').hidden = upList.length === 0;
+      upList.forEach(g => upGrid.appendChild(cardEl(g)));
+    }
+  }
+
+  /* ---------- Game Player & Detail Page ---------- */
+  function renderGame(g) {
+    syncSidebar();
+    const isLive = g.status === 'live' && !!g.src;
+    if (isLive && !g.isPreview) {
+      recent = [g.id, ...recent.filter(id => id !== g.id)].slice(0, 10);
+      store.set('recent', recent);
+      g.plays += 1;
+    }
+
+    const related = allEntries().filter(x => x.id !== g.id).slice(0, 6);
+    let phoneFrame = g.orientation === 'portrait' && window.innerWidth > 760;
+
+    app.innerHTML = `
+      <div class="play-layout">
+        <section>
+          <div class="crumbs">
+            <a href="#home">Discover</a>
+            <span>/</span>
+            <span>${esc(g.cats.join(', '))}</span>
+            <span>/</span>
+            <span>${esc(g.title)}</span>
+          </div>
+          <div class="play-title-row">
+            <h1>${esc(g.title)}</h1>
+            <div class="play-badges">
+              <span class="badge-tag accent">${g.engine === 'unity-webgl' ? 'Unity WebGL' : 'HTML5'}</span>
+              <span class="badge-tag">${g.orientation === 'portrait' ? '9:16 Portrait' : '16:9 Landscape'}</span>
+              <span class="badge-tag">${isLive ? 'Instant Play' : 'Coming Soon'}</span>
+            </div>
+          </div>
+
+          <div class="stage-shell${phoneFrame ? ' phone-bezel' : ''}" id="stage"></div>
+
+          <div class="stage-bar">
+            <div class="stage-bar-group">
+              <button class="btn-secondary" id="fs-btn" type="button">Fullscreen</button>
+              <button class="btn-secondary" id="reload-btn" type="button">Reload</button>
+              <button class="btn-secondary" id="frame-btn" type="button" aria-pressed="${phoneFrame}">Phone Frame</button>
+            </div>
+            <div class="stage-bar-group">
+              <button class="btn-secondary" id="like-btn" type="button" aria-pressed="${likes.has(g.id)}">Upvote · ${g.rating}%</button>
+              <button class="btn-secondary" id="fav-btn" type="button" aria-pressed="${favs.has(g.id)}">${favs.has(g.id) ? 'Saved' : 'Save'}</button>
+              <button class="btn-secondary" id="share-btn" type="button">Share</button>
+            </div>
+          </div>
+
+          <div class="info-panel">
+            <p>${esc(g.desc || 'Play instantly in your mobile or desktop browser with zero downloads.')}</p>
+            <div class="controls-line"><b>Controls:</b> ${esc(g.controls || 'Touch controls on mobile; keyboard or mouse on desktop.')}</div>
+          </div>
+        </section>
+
+        <aside class="play-side">
+          <div class="side-box">
+            <h3>${related.length ? 'More on ContraGames' : 'Ready to Upload'}</h3>
+            <div class="mini-list">
+              ${related.length ? related.map(s => `
+                <a class="mini-game-row" href="#play-${esc(s.id)}">
+                  <div class="mini-thumb" style="--h1:${s.hue[0]};--h2:${s.hue[1]}">${esc(s.title.slice(0, 2).toUpperCase())}</div>
+                  <div>
+                    <strong>${esc(s.title)}</strong>
+                    <span>${esc(s.cats[0])} · ${s.status === 'live' ? 'Live' : 'WebGL Soon'}</span>
+                  </div>
+                </a>`).join('') : '<p style="margin:0;font-size:13px;color:var(--muted)">Upload Unity WebGL builds in Creator Studio to fill this recommendations rail.</p>'}
+            </div>
+          </div>
+          <div class="side-box">
+            <h3>Platform Specs</h3>
+            <p style="margin:0;font-size:13px;color:var(--muted)">
+              Engine: <strong style="color:var(--ink)">${g.engine === 'unity-webgl' ? 'Unity WebGL' : 'HTML5'}</strong><br>
+              Screen: <strong style="color:var(--ink)">${g.orientation === 'portrait' ? 'Portrait (9:16)' : 'Landscape (16:9)'}</strong><br>
+              Download: <strong style="color:var(--mint)">0 MB · Direct Browser</strong>
+            </p>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    const stage = $('#stage');
+
+    function mountStage() {
+      stage.innerHTML = '';
+      if (isLive) {
+        const iframe = document.createElement('iframe');
+        iframe.src = g.src;
+        iframe.title = g.title;
+        iframe.allow = 'fullscreen; gamepad; autoplay; gyroscope; accelerometer';
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-popups');
+        stage.appendChild(iframe);
+        return;
+      }
+      stage.innerHTML = `
+        <div class="stage-placeholder">
+          <span class="mini-tag soon">UNITY WEBGL · PENDING UPLOAD</span>
+          <h2>${esc(g.title)}</h2>
+          <p>This slot is ready for your Unity WebGL export. Upload the build folder to <code>games/${esc(g.id)}/</code> and set <code>"status": "live"</code> in <code>games.json</code>.</p>
+          <div class="empty-actions">
+            <a class="btn-primary" href="#studio">Attach Build in Studio</a>
+            <a class="btn-secondary" href="#play-preview-stage">Test Container Stage</a>
+          </div>
+        </div>`;
+    }
+
+    function toggleFullscreen() {
+      if (document.fullscreenElement === stage) { document.exitFullscreen().catch(() => {}); return; }
+      if (stage.classList.contains('theater-fs')) {
+        stage.classList.remove('theater-fs');
+        const ex = $('#fs-exit'); if (ex) ex.remove();
+        return;
+      }
+      if (stage.requestFullscreen) stage.requestFullscreen().catch(enterTheaterFS);
+      else enterTheaterFS();
+    }
+
+    function enterTheaterFS() {
+      stage.classList.add('theater-fs');
+      const exitBtn = document.createElement('button');
+      exitBtn.id = 'fs-exit'; exitBtn.className = 'fs-exit'; exitBtn.type = 'button';
+      exitBtn.textContent = 'Exit Fullscreen';
+      exitBtn.addEventListener('click', toggleFullscreen);
+      document.body.appendChild(exitBtn);
+    }
+
+    $('#reload-btn').addEventListener('click', () => { mountStage(); toast('Player reloaded'); });
+    $('#fs-btn').addEventListener('click', toggleFullscreen);
+    $('#frame-btn').addEventListener('click', e => {
+      phoneFrame = !phoneFrame;
+      stage.classList.toggle('phone-bezel', phoneFrame);
+      e.currentTarget.setAttribute('aria-pressed', String(phoneFrame));
+    });
+    $('#like-btn').addEventListener('click', e => {
+      if (likes.has(g.id)) likes.delete(g.id); else likes.add(g.id);
+      store.set('likes', [...likes]);
+      e.currentTarget.setAttribute('aria-pressed', String(likes.has(g.id)));
+      e.currentTarget.textContent = `Upvote · ${Math.min(99, g.rating + (likes.has(g.id) ? 1 : 0))}%`;
+    });
+    $('#fav-btn').addEventListener('click', e => {
+      toggleFav(g.id);
+      const on = favs.has(g.id);
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      e.currentTarget.textContent = on ? 'Saved' : 'Save';
+    });
+    $('#share-btn').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(() => toast('Game link copied!')).catch(() => toast('Copy URL from address bar'));
+      }
+    });
+
+    mountStage();
+  }
+
+  /* ---------- Creator Studio Page (#studio) ---------- */
+  function renderStudio() {
+    syncSidebar();
+    const genreOpts = GENRES.map(g => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('');
+
+    app.innerHTML = `
+      <div class="studio-page">
+        <section class="studio-hero">
+          <span class="badge-tag accent">CREATOR STUDIO · UNITY WEBGL</span>
+          <h1>Upload &amp; Publish Your Unity Mobile Games</h1>
+          <p>ContraGames hosts your Unity WebGL exports so players can launch them directly on mobile &amp; desktop browsers with zero downloads.</p>
+        </section>
+
+        <section class="studio-steps">
+          <div class="studio-step">
+            <b>1. Export Unity WebGL</b>
+            <p>In Unity: <code>File &rarr; Build Settings &rarr; WebGL</code>. Pick <code>Gzip</code> compression + <em>Decompression Fallback</em>, then export into <code>games/&lt;slug&gt;/</code>.</p>
+          </div>
+          <div class="studio-step">
+            <b>2. Register in <code>games.json</code></b>
+            <p>Use the form below to generate or preview entries, then save the updated <code>games.json</code> into the project root.</p>
+          </div>
+          <div class="studio-step">
+            <b>3. Deploy on Vercel</b>
+            <p>Push to GitHub and deploy to Vercel. <code>vercel.json</code> already configures <code>.wasm</code>, <code>.gz</code>, and <code>.br</code> headers.</p>
+          </div>
+        </section>
+
+        <section class="studio-grid">
+          <form class="studio-card" id="studio-form">
+            <h2>Register a Game Entry</h2>
+            <div class="form-row">
+              <label>Game Title <input id="st-title" type="text" value="Shadow Strike Mobile" required></label>
+              <label>Folder Slug / ID <input id="st-id" type="text" value="shadow-strike" required></label>
+            </div>
+            <div class="form-row">
+              <label>Primary Genre <select id="st-cat">${genreOpts}</select></label>
+              <label>Screen Orientation
+                <select id="st-orient">
+                  <option value="portrait">Portrait (9:16 Mobile)</option>
+                  <option value="landscape">Landscape (16:9)</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Status
+                <select id="st-status">
+                  <option value="live">Live (Playable WebGL Build)</option>
+                  <option value="coming-soon">Coming Soon (Upcoming Slot)</option>
+                </select>
+              </label>
+              <label>Input Style
+                <select id="st-input">
+                  <option value="touch">Touch Drag / Virtual Stick</option>
+                  <option value="swipe">Swipe</option>
+                  <option value="one-tap">One-Tap</option>
+                </select>
+              </label>
+            </div>
+            <label>WebGL Entry Path (<code>src</code>) <input id="st-src" type="text" value="games/shadow-strike/index.html"></label>
+            <label>Thumbnail Image Path (optional) <input id="st-thumb" type="text" placeholder="games/shadow-strike/thumb.jpg"></label>
+            <label>Description <textarea id="st-desc" rows="2">Built in Unity for mobile browsers. Zero download instant play.</textarea></label>
+            <label>Controls Guide <input id="st-ctrl" type="text" value="Touch drag to move, tap to shoot or jump."></label>
+            <div class="studio-actions">
+              <button class="btn-primary" id="st-add-draft" type="button">Add Local Preview Card</button>
+              <button class="btn-secondary" id="st-test-stage" type="button">Test Player Stage</button>
+              <button class="btn-secondary" id="st-clear-drafts" type="button">Clear Local Drafts (${DRAFTS.length})</button>
+            </div>
+          </form>
+
+          <div class="studio-card">
+            <h3>Generated <code>games.json</code></h3>
+            <pre class="studio-code" id="st-json"></pre>
+            <div class="studio-actions">
+              <button class="btn-primary" id="st-copy" type="button">Copy games.json</button>
+              <button class="btn-secondary" id="st-download" type="button">Download games.json</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    `;
+
+    function buildEntry() {
+      const id = ($('#st-id').value || 'my-game').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+      return {
+        id,
+        title: ($('#st-title').value || 'My Unity Game').trim(),
+        engine: 'unity-webgl',
+        status: $('#st-status').value,
+        cats: [$('#st-cat').value],
+        tags: ['unity', 'webgl', $('#st-orient').value],
+        orientation: $('#st-orient').value,
+        input: $('#st-input').value,
+        src: $('#st-src').value.trim(),
+        thumb: $('#st-thumb').value.trim() || undefined,
+        desc: $('#st-desc').value.trim(),
+        controls: $('#st-ctrl').value.trim(),
+        added: new Date().toISOString().slice(0, 10)
+      };
+    }
+
+    function paintJSON() {
+      const entry = buildEntry();
+      const base = MANIFEST.filter(m => m && m.id !== entry.id);
+      $('#st-json').textContent = JSON.stringify([...base, entry], null, 2);
+    }
+
+    $$('#studio-form input, #studio-form select, #studio-form textarea').forEach(el => {
+      el.addEventListener('input', paintJSON);
+      el.addEventListener('change', paintJSON);
+    });
+    $('#st-title').addEventListener('input', () => {
+      const slug = norm($('#st-title').value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-game';
+      $('#st-id').value = slug;
+      $('#st-src').value = `games/${slug}/index.html`;
+      paintJSON();
+    });
+
+    $('#st-add-draft').addEventListener('click', () => {
+      const item = buildEntry();
+      DRAFTS = [...DRAFTS.filter(d => d.id !== item.id), item];
+      store.set('drafts', DRAFTS);
+      toast(`Added "${item.title}" to local preview`);
+      location.hash = 'home';
+    });
+    $('#st-test-stage').addEventListener('click', () => {
+      location.hash = 'play-preview-stage';
+    });
+    $('#st-clear-drafts').addEventListener('click', () => {
+      DRAFTS = [];
+      store.set('drafts', []);
+      toast('Cleared local draft games');
+      renderStudio();
+    });
+    $('#st-copy').addEventListener('click', () => {
+      const txt = $('#st-json').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast('Copied games.json!')).catch(() => toast('Copy from preview box'));
+      }
+    });
+    $('#st-download').addEventListener('click', () => {
+      const blob = new Blob([$('#st-json').textContent], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'games.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('Downloaded games.json');
+    });
+
+    paintJSON();
+  }
+
+  /* ---------- Search, Drawer & Theme ---------- */
+  const qInput = $('#q'), qClear = $('#q-clear'), qDrop = $('#q-dropdown');
+  let qTimer = null;
+
+  function updateDropdown() {
+    const val = norm(qInput.value.trim());
+    qClear.hidden = !qInput.value;
+    if (!val) { qDrop.hidden = true; qDrop.innerHTML = ''; return; }
+    const hits = allEntries().map(prep).filter(g => g._t.includes(val) || g._s.includes(val)).slice(0, 6);
+    if (!hits.length) { qDrop.hidden = true; return; }
+    qDrop.hidden = false;
+    qDrop.innerHTML = hits.map(g => `
+      <a class="q-item" href="#play-${esc(g.id)}">
+        <span class="q-dot" style="background:linear-gradient(135deg,hsl(${g.hue[0]} 80% 50%),hsl(${g.hue[1]} 80% 34%))">${esc(g.title.charAt(0))}</span>
+        <div><strong>${esc(g.title)}</strong><span>${esc(g.cats[0])} · ${g.status === 'live' ? 'Live' : 'Upcoming'}</span></div>
+      </a>`).join('');
+  }
+
+  qInput.addEventListener('input', () => {
+    updateDropdown();
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => {
+      state.q = qInput.value.trim();
+      if ($('#grid')) paintCatalog();
+      else if (state.q) { state.view = 'home'; location.hash = 'home'; renderHome(); }
+    }, 120);
+  });
+  qClear.addEventListener('click', () => {
+    qInput.value = ''; state.q = ''; qClear.hidden = true; qDrop.hidden = true;
+    if ($('#grid')) paintCatalog();
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) qDrop.hidden = true; });
+  addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); qInput.focus(); }
+    else if (e.key === 'Escape') { qDrop.hidden = true; closeMobileNav(); }
+  });
+
+  const sidebar = $('#sidebar'), scrim = $('#scrim'), navToggle = $('#nav-toggle');
+  function closeMobileNav() { sidebar.classList.remove('open'); scrim.hidden = true; navToggle.setAttribute('aria-expanded', 'false'); }
+  navToggle.addEventListener('click', () => {
+    const open = !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
+    scrim.hidden = !open;
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  scrim.addEventListener('click', closeMobileNav);
+
+  $$('[data-nav]').forEach(btn => btn.addEventListener('click', () => {
+    const target = btn.dataset.nav;
+    closeMobileNav();
+    if (target === 'studio') { location.hash = 'studio'; return; }
+    state.view = target; state.cat = 'all';
+    location.hash = target;
+    renderHome();
+  }));
+  $$('[data-orient]').forEach(btn => btn.addEventListener('click', () => {
+    state.view = 'home';
+    state.orient = state.orient === btn.dataset.orient ? 'any' : btn.dataset.orient;
+    closeMobileNav();
+    location.hash = 'home';
+    renderHome();
+  }));
+  $$('[data-dock]').forEach(btn => btn.addEventListener('click', () => {
+    const d = btn.dataset.dock;
+    if (d === 'search') { window.scrollTo({ top: 0, behavior: 'smooth' }); qInput.focus(); return; }
+    if (d === 'studio') { location.hash = 'studio'; return; }
+    state.view = d; state.cat = 'all';
+    location.hash = d;
+    renderHome();
+  }));
+
+  const rootEl = document.documentElement, themeBtn = $('#theme-btn');
+  function applyTheme(t) {
+    rootEl.dataset.theme = t;
+    themeBtn.dataset.themeEff = t;
+    themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = t === 'dark' ? '#090B16' : '#EDF1F8';
+    store.set('theme', t);
+  }
+  applyTheme(store.get('theme', 'dark'));
+  themeBtn.addEventListener('click', () => applyTheme(rootEl.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  /* ---------- Router & Boot ---------- */
+  function route() {
+    qDrop.hidden = true;
+    const ex = $('#fs-exit'); if (ex) ex.remove();
+    const h = location.hash.slice(1);
+    if (h === 'studio') {
+      state.view = 'studio';
+      renderStudio();
+    } else if (h.startsWith('play-')) {
+      const g = findById(h.slice(5));
+      if (g) renderGame(g);
+      else renderHome();
+    } else {
+      if (['home', 'trending', 'new', 'saved'].includes(h)) state.view = h;
+      else if (!h) state.view = 'home';
+      renderHome();
+    }
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', route);
+
+  syncBadges();
+  route();
+
+  (async () => {
+    try {
+      const res = await fetch('games.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return;
+      MANIFEST = entries;
+      route();
+    } catch {}
+  })();
+})();
