@@ -5,11 +5,13 @@
     "engine": "unity-webgl",
     "status": "coming-soon",
     "cats": ["Action", "Shooter"],
-    "tags": ["unity", "webgl", "mobile"],
+    "tags": ["unity", "webgl"],
+    "devices": ["desktop", "mobile"],
     "orientation": "landscape",
     "input": "touch",
-    "desc": "Tactical mobile action shooter built in Unity — WebGL build uploading soon.",
-    "controls": "Touch twin-stick on mobile; WASD + mouse on desktop.",
+    "desc": "Tactical action shooter built in Unity — WebGL build uploading soon.",
+    "controlsDesktop": "WASD to move, mouse to aim and fire.",
+    "controlsMobile": "Touch twin-stick controls to move and fire.",
     "added": "2026-12-07"
   },
   {
@@ -18,11 +20,13 @@
     "engine": "unity-webgl",
     "status": "coming-soon",
     "cats": ["Racing", "Arcade"],
-    "tags": ["unity", "webgl", "3d", "portrait"],
+    "tags": ["unity", "webgl", "3d"],
+    "devices": ["desktop", "mobile"],
     "orientation": "portrait",
     "input": "swipe",
-    "desc": "High-speed vertical highway racer built in Unity — WebGL build uploading soon.",
-    "controls": "Swipe left/right to change lanes and tap for nitro.",
+    "desc": "High-speed arcade highway racer built in Unity — WebGL build uploading soon.",
+    "controlsDesktop": "Left/Right Arrow keys or A/D to switch lanes, Space for nitro.",
+    "controlsMobile": "Swipe left/right to change lanes and tap for nitro.",
     "added": "2026-12-07"
   },
   {
@@ -32,10 +36,12 @@
     "status": "coming-soon",
     "cats": ["Strategy", "Runner"],
     "tags": ["unity", "webgl", "roguelike"],
+    "devices": ["desktop", "mobile"],
     "orientation": "portrait",
     "input": "one-tap",
-    "desc": "One-handed portrait crawler built in Unity — WebGL build uploading soon.",
-    "controls": "Tap to dash and trigger abilities.",
+    "desc": "Fast-paced dungeon crawler built in Unity — WebGL build uploading soon.",
+    "controlsDesktop": "Click or Space to dash and trigger abilities.",
+    "controlsMobile": "Tap to dash and trigger abilities.",
     "added": "2026-12-07"
   }
 ]

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#090B16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="ContraGames — Instant mobile-first browser gaming platform. Play uploaded Unity WebGL and mobile HTML5 games directly in your browser with zero downloads.">
-  <title>ContraGames — Mobile Games Platform</title>
+  <meta name="description" content="ContraGames — Instant web gaming platform. Play uploaded Unity WebGL and browser games directly on any device with zero downloads.">
+  <title>ContraGames — Instant Browser Games</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
@@ -36,19 +36,19 @@
             </svg>
           </span>
           <span class="logo-text">CONTRA<b>GAMES</b></span>
-          <span class="logo-pill">MOBILE</span>
         </a>
       </div>
 
       <div class="search-wrap" role="search">
         <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search mobile games, genres, tags..." autocomplete="off" enterkeyhint="search" aria-label="Search games">
+        <input id="q" type="search" placeholder="Search games, genres, tags..." autocomplete="off" enterkeyhint="search" aria-label="Search games">
         <button class="q-clear" id="q-clear" type="button" aria-label="Clear search" hidden>&times;</button>
         <kbd class="q-kbd">/</kbd>
         <div class="q-dropdown" id="q-dropdown" hidden></div>
       </div>
 
       <div class="top-actions">
+        <span class="device-pill" id="device-pill" title="Automatically detected player environment">Web</span>
         <a class="icon-btn saved-top-btn" href="#saved" aria-label="Saved Games" title="Saved Games">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5Z"/></svg>
           <span class="top-badge" id="top-saved-count">0</span>
@@ -93,7 +93,7 @@
       </div>
 
       <div class="side-section">
-        <div class="side-label">Mobile Screen</div>
+        <div class="side-label">Screen Mode</div>
         <button class="side-link" data-orient="portrait" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
           <span>Portrait (9:16)</span>
@@ -120,7 +120,7 @@
     <main id="app" class="main"></main>
   </div>
 
-  <nav class="mobile-dock" aria-label="Quick Mobile Navigation">
+  <nav class="mobile-dock" aria-label="Quick Navigation">
     <button class="dock-btn" data-dock="home" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
       <span>Home</span>
@@ -147,7 +147,7 @@
     <div class="footer-inner">
       <div>
         <strong>CONTRA<span>GAMES</span></strong>
-        <p>Mobile-first instant browser game platform · Zero downloads · Built for Unity WebGL &amp; HTML5.</p>
+        <p>Instant browser gaming platform · Zero downloads · Built for Unity WebGL &amp; HTML5.</p>
       </div>
       <div class="footer-links">
         <a href="#home">Discover</a>

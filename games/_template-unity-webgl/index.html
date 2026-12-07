@@ -52,13 +52,22 @@
 </head>
 <body>
   <div class="box">
-    <span class="tag">UNITY WEBGL IFRAME CONTAINER READY</span>
-    <h1>Drop Your Unity WebGL Build Here</h1>
-    <p>Export from Unity into <code>games/&lt;your-slug&gt;/</code> and set <code>"src": "games/&lt;your-slug&gt;/index.html"</code> in <code>games.json</code>. Touch, gamepad, pointer-lock, and fullscreen are pre-enabled.</p>
-    <button id="ping" type="button">Test Touch / Click Input</button>
+    <span class="tag" id="mode-tag">DETECTING PLAYER ENVIRONMENT...</span>
+    <h1>Unity WebGL Container Ready</h1>
+    <p>Export from Unity into <code>games/&lt;your-slug&gt;/</code> and set <code>"src": "games/&lt;your-slug&gt;/index.html"</code> in <code>games.json</code>. ContraGames automatically passes the detected device mode (<code>desktop</code> vs <code>mobile</code>).</p>
+    <button id="ping" type="button">Test Input</button>
     <p id="out" style="margin:12px 0 0;color:#22e3a0;font-weight:700"></p>
   </div>
   <script>
+    const tag = document.getElementById('mode-tag');
+    const params = new URLSearchParams(location.search);
+    function paintMode(dev) {
+      tag.textContent = dev === 'mobile' ? 'DETECTED: MOBILE TOUCH MODE' : 'DETECTED: WEB DESKTOP MODE';
+    }
+    paintMode(params.get('device') || 'desktop');
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'cg-device') paintMode(e.data.device);
+    });
     let taps = 0;
     document.getElementById('ping').addEventListener('click', () => {
       taps++;

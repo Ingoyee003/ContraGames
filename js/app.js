@@ -1,4 +1,4 @@
-/* ContraGames Mobile Web Gaming Platform — Portal Router & Unity WebGL Loader */
+/* ContraGames Web Gaming Platform — Auto Device Detection, Router & Unity WebGL Loader */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -37,8 +37,28 @@
     q: '',
     cat: 'all',
     orient: 'any',
+    deviceFilter: 'auto',
     sort: 'featured'
   };
+
+  function detectDevice() {
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const uaMobile = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
+      ? navigator.userAgentData.mobile
+      : /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+    return (uaMobile || (coarse && window.innerWidth <= 1024) || window.innerWidth <= 760) ? 'mobile' : 'desktop';
+  }
+
+  let CURRENT_DEVICE = detectDevice();
+  function syncDevice(rerender = false) {
+    const next = detectDevice();
+    const changed = next !== CURRENT_DEVICE;
+    CURRENT_DEVICE = next;
+    document.documentElement.dataset.device = CURRENT_DEVICE;
+    const dp = $('#device-pill');
+    if (dp) dp.textContent = CURRENT_DEVICE === 'mobile' ? 'Mobile' : 'Web';
+    if (changed && rerender) route();
+  }
 
   const PREVIEW_TEMPLATE = prep({
     id: 'preview-stage',
@@ -48,11 +68,14 @@
     status: 'live',
     cats: ['Action', 'Arcade'],
     tags: ['unity', 'webgl', 'sandbox'],
+    devices: ['desktop', 'mobile'],
     orientation: 'portrait',
     input: 'touch',
     src: 'games/_template-unity-webgl/index.html',
-    desc: 'Interactive preview of the ContraGames Unity WebGL iframe container, Phone Frame toggle, and Fullscreen theater mode.',
-    controls: 'Touch, mouse, gamepad, and keyboard inputs are forwarded directly to your Unity WebGL build.',
+    desc: 'Interactive preview of the ContraGames Unity WebGL iframe container with automatic Web/Mobile environment detection.',
+    controlsDesktop: 'Keyboard and mouse inputs are forwarded directly to your Unity WebGL build.',
+    controlsMobile: 'Touch, swipe, and virtual stick inputs are forwarded directly to your Unity WebGL build.',
+    controls: 'Automatically switches guidance between Web keyboard/mouse and Mobile touch.',
     added: '2026-12-07',
     hue: [224, 278]
   });
@@ -62,6 +85,7 @@
     copy.cats = Array.isArray(copy.cats) && copy.cats.length ? copy.cats : [copy.cat || 'Action'];
     copy.tags = Array.isArray(copy.tags) ? copy.tags : [];
     copy.orientation = copy.orientation || 'landscape';
+    copy.devices = Array.isArray(copy.devices) && copy.devices.length ? copy.devices : ['desktop', 'mobile'];
     copy.input = copy.input || 'touch';
     copy.status = copy.status || (copy.src ? 'live' : 'coming-soon');
     copy.engine = copy.engine || 'unity-webgl';
@@ -162,6 +186,8 @@
       if (state.view === 'saved' && !favs.has(g.id)) return false;
       if (state.cat !== 'all' && !g.cats.includes(state.cat)) return false;
       if (state.orient !== 'any' && g.orientation !== state.orient) return false;
+      const devTarget = state.deviceFilter === 'auto' ? CURRENT_DEVICE : state.deviceFilter;
+      if (devTarget !== 'all' && !g.devices.includes(devTarget)) return false;
       return true;
     });
     if (toks.length) {
@@ -210,7 +236,7 @@
     const counts = genreCounts(allEntries());
 
     const titleMap = {
-      home: state.q ? `Search: "${state.q}"` : (state.cat === 'all' ? 'Playable Mobile Games' : `${state.cat} Games`),
+      home: state.q ? `Search: "${state.q}"` : (state.cat === 'all' ? 'Playable Games' : `${state.cat} Games`),
       trending: 'Hot & Trending Games',
       new: 'New Releases',
       saved: 'Saved Games'
@@ -230,7 +256,7 @@
           </div>
           <div class="hero-body">
             <h1>Play <span>${esc(spot.title)}</span> Now.</h1>
-            <p>${esc(spot.desc || 'Instant browser play with zero downloads on phone, tablet, and PC.')}</p>
+            <p>${esc(spot.desc || 'Play instantly in your browser with zero downloads.')}</p>
           </div>
           <div class="hero-actions">
             <a class="btn-primary" href="#play-${esc(spot.id)}">Play in Browser &rarr;</a>
@@ -239,14 +265,14 @@
         </div>` : `
         <div class="hero-spot" style="--spot-h1:14;--spot-h2:234">
           <div class="hero-top">
-            <span class="spot-pill">MOBILE GAMES PLATFORM</span>
+            <span class="spot-pill">INSTANT WEB GAMES</span>
             <span class="spot-meta-tag">Unity WebGL Ready</span>
             <span class="spot-meta-tag">0 MB Download</span>
-            <span class="spot-meta-tag">Phone · Tablet · PC</span>
+            <span class="spot-meta-tag">Detected: ${CURRENT_DEVICE === 'mobile' ? 'Mobile Touch' : 'Web Desktop'}</span>
           </div>
           <div class="hero-body">
-            <h1>Mobile Games. <span>Instant Browser Play.</span></h1>
-            <p>Play every game directly on the website—no app store, no APK, no downloads. Built for your Unity WebGL mobile releases.</p>
+            <h1>Play Online. <span>Zero Downloads.</span></h1>
+            <p>Launch Unity WebGL and browser games straight on the website—automatically adapted whether you are on desktop web or a phone.</p>
           </div>
           <div class="hero-actions">
             <a class="btn-primary" href="#studio">Upload First Unity Game &rarr;</a>
@@ -256,9 +282,9 @@
         <div class="bento-side">
           <a class="bento-tile hot-tile" href="#play-preview-stage">
             <div>
-              <span class="tile-kicker">WEBGL PLAYER STAGE</span>
-              <h3>Phone Frame &amp; Fullscreen</h3>
-              <p>Switch between 9:16 handheld mode and 16:9 theater with touch, gamepad, and gyro support.</p>
+              <span class="tile-kicker">ADAPTIVE PLAYER STAGE</span>
+              <h3>Auto Web / Mobile Stage</h3>
+              <p>Detects desktop web vs touch screen automatically and signals your Unity WebGL build with the player mode.</p>
             </div>
             <div class="tile-foot"><span>Test Player Container</span><span>Open Stage &rarr;</span></div>
           </a>
@@ -275,7 +301,7 @@
 
       <section class="pillars" aria-label="Platform Highlights">
         <div class="pillar"><div class="pillar-ico">&#9889;</div><div><b>Zero Downloads</b><span>Play Unity WebGL directly in browser</span></div></div>
-        <div class="pillar"><div class="pillar-ico">&#128241;</div><div><b>Mobile-First Controls</b><span>Portrait 9:16 &amp; Landscape 16:9</span></div></div>
+        <div class="pillar"><div class="pillar-ico">&#128269;</div><div><b>Auto Device Detection</b><span>Adapts stage &amp; controls for Web or Mobile</span></div></div>
         <div class="pillar"><div class="pillar-ico">&#127918;</div><div><b>Unity WebGL Ready</b><span>Gzip &amp; Brotli headers configured</span></div></div>
         <div class="pillar"><div class="pillar-ico">&#128190;</div><div><b>Instant Library</b><span>Search, genres, favorites &amp; history</span></div></div>
       </section>` : ''}
@@ -289,8 +315,14 @@
       <nav class="rail" id="rail" aria-label="Categories"></nav>
 
       <div class="section-head">
-        <h2>${esc(titleMap[state.view] || 'Playable Mobile Games')}</h2>
+        <h2>${esc(titleMap[state.view] || 'Playable Games')}</h2>
         <div class="filters">
+          <select id="f-device" aria-label="Filter by detected device">
+            <option value="auto">Auto (${CURRENT_DEVICE === 'mobile' ? 'Mobile' : 'Web'})</option>
+            <option value="all">All Devices</option>
+            <option value="desktop">Desktop Web</option>
+            <option value="mobile">Mobile Touch</option>
+          </select>
           <select id="f-orient" aria-label="Filter by screen orientation">
             <option value="any">Any Screen</option>
             <option value="portrait">Portrait (9:16)</option>
@@ -320,7 +352,7 @@
 
       ${showHero ? `
       <section aria-label="Browse by Genre">
-        <div class="section-head"><h2>Browse Mobile Genres</h2></div>
+        <div class="section-head"><h2>Browse Genres</h2></div>
         <div class="genre-cards" id="genre-cards">
           ${GENRES.map(gn => `
             <button class="genre-card" type="button" data-g="${esc(gn.name)}" style="--gh:${gn.hue}">
@@ -331,7 +363,7 @@
       </section>` : ''}
 
       <aside class="ad-slot" aria-label="Ad Banner Placement">
-        <span>AD BANNER SLOT · 728&times;90 / MOBILE 320&times;50</span>
+        <span>AD BANNER SLOT · 728&times;90 / 320&times;50</span>
         <span>Ready for AdSense / Web Game Monetization</span>
       </aside>
     `;
@@ -360,8 +392,9 @@
       });
     }
 
-    const fo = $('#f-orient'), fs = $('#f-sort');
-    fo.value = state.orient; fs.value = state.sort;
+    const fd = $('#f-device'), fo = $('#f-orient'), fs = $('#f-sort');
+    fd.value = state.deviceFilter; fo.value = state.orient; fs.value = state.sort;
+    fd.addEventListener('change', e => { state.deviceFilter = e.target.value; paintCatalog(); });
     fo.addEventListener('change', e => { state.orient = e.target.value; paintCatalog(); syncSidebar(); });
     fs.addEventListener('change', e => { state.sort = e.target.value; paintCatalog(); });
 
@@ -426,7 +459,10 @@
     }
 
     const related = allEntries().filter(x => x.id !== g.id).slice(0, 6);
-    let phoneFrame = g.orientation === 'portrait' && window.innerWidth > 760;
+    let compactFrame = g.orientation === 'portrait' && CURRENT_DEVICE === 'desktop';
+    const activeControls = CURRENT_DEVICE === 'mobile'
+      ? (g.controlsMobile || g.controls || 'Touch and swipe controls.')
+      : (g.controlsDesktop || g.controls || 'Keyboard and mouse controls.');
 
     app.innerHTML = `
       <div class="play-layout">
@@ -443,17 +479,18 @@
             <div class="play-badges">
               <span class="badge-tag accent">${g.engine === 'unity-webgl' ? 'Unity WebGL' : 'HTML5'}</span>
               <span class="badge-tag">${g.orientation === 'portrait' ? '9:16 Portrait' : '16:9 Landscape'}</span>
+              <span class="badge-tag">${CURRENT_DEVICE === 'mobile' ? 'Touch Mode' : 'Web Mode'}</span>
               <span class="badge-tag">${isLive ? 'Instant Play' : 'Coming Soon'}</span>
             </div>
           </div>
 
-          <div class="stage-shell${phoneFrame ? ' phone-bezel' : ''}" id="stage"></div>
+          <div class="stage-shell${compactFrame ? ' phone-bezel' : ''}" id="stage"></div>
 
           <div class="stage-bar">
             <div class="stage-bar-group">
               <button class="btn-secondary" id="fs-btn" type="button">Fullscreen</button>
               <button class="btn-secondary" id="reload-btn" type="button">Reload</button>
-              <button class="btn-secondary" id="frame-btn" type="button" aria-pressed="${phoneFrame}">Phone Frame</button>
+              ${CURRENT_DEVICE === 'desktop' ? `<button class="btn-secondary" id="frame-btn" type="button" aria-pressed="${compactFrame}">Compact Frame</button>` : ''}
             </div>
             <div class="stage-bar-group">
               <button class="btn-secondary" id="like-btn" type="button" aria-pressed="${likes.has(g.id)}">Upvote · ${g.rating}%</button>
@@ -463,8 +500,8 @@
           </div>
 
           <div class="info-panel">
-            <p>${esc(g.desc || 'Play instantly in your mobile or desktop browser with zero downloads.')}</p>
-            <div class="controls-line"><b>Controls:</b> ${esc(g.controls || 'Touch controls on mobile; keyboard or mouse on desktop.')}</div>
+            <p>${esc(g.desc || 'Play instantly in your browser with zero downloads.')}</p>
+            <div class="controls-line"><b>${CURRENT_DEVICE === 'mobile' ? 'Touch Controls:' : 'Web Controls:'}</b> ${esc(activeControls)}</div>
           </div>
         </section>
 
@@ -500,10 +537,14 @@
       stage.innerHTML = '';
       if (isLive) {
         const iframe = document.createElement('iframe');
-        iframe.src = g.src;
+        const sep = g.src.includes('?') ? '&' : '?';
+        iframe.src = `${g.src}${sep}device=${CURRENT_DEVICE}`;
         iframe.title = g.title;
         iframe.allow = 'fullscreen; gamepad; autoplay; gyroscope; accelerometer';
         iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-popups');
+        iframe.addEventListener('load', () => {
+          try { iframe.contentWindow.postMessage({ type: 'cg-device', device: CURRENT_DEVICE }, '*'); } catch {}
+        });
         stage.appendChild(iframe);
         return;
       }
@@ -541,11 +582,13 @@
 
     $('#reload-btn').addEventListener('click', () => { mountStage(); toast('Player reloaded'); });
     $('#fs-btn').addEventListener('click', toggleFullscreen);
-    $('#frame-btn').addEventListener('click', e => {
-      phoneFrame = !phoneFrame;
-      stage.classList.toggle('phone-bezel', phoneFrame);
-      e.currentTarget.setAttribute('aria-pressed', String(phoneFrame));
-    });
+    if ($('#frame-btn')) {
+      $('#frame-btn').addEventListener('click', e => {
+        compactFrame = !compactFrame;
+        stage.classList.toggle('phone-bezel', compactFrame);
+        e.currentTarget.setAttribute('aria-pressed', String(compactFrame));
+      });
+    }
     $('#like-btn').addEventListener('click', e => {
       if (likes.has(g.id)) likes.delete(g.id); else likes.add(g.id);
       store.set('likes', [...likes]);
@@ -576,8 +619,8 @@
       <div class="studio-page">
         <section class="studio-hero">
           <span class="badge-tag accent">CREATOR STUDIO · UNITY WEBGL</span>
-          <h1>Upload &amp; Publish Your Unity Mobile Games</h1>
-          <p>ContraGames hosts your Unity WebGL exports so players can launch them directly on mobile &amp; desktop browsers with zero downloads.</p>
+          <h1>Upload &amp; Publish Your Unity WebGL Games</h1>
+          <p>ContraGames hosts your Unity WebGL exports so players can launch them directly in their browser on any device with zero downloads.</p>
         </section>
 
         <section class="studio-steps">
@@ -599,15 +642,15 @@
           <form class="studio-card" id="studio-form">
             <h2>Register a Game Entry</h2>
             <div class="form-row">
-              <label>Game Title <input id="st-title" type="text" value="Shadow Strike Mobile" required></label>
+              <label>Game Title <input id="st-title" type="text" value="Shadow Strike" required></label>
               <label>Folder Slug / ID <input id="st-id" type="text" value="shadow-strike" required></label>
             </div>
             <div class="form-row">
               <label>Primary Genre <select id="st-cat">${genreOpts}</select></label>
               <label>Screen Orientation
                 <select id="st-orient">
-                  <option value="portrait">Portrait (9:16 Mobile)</option>
                   <option value="landscape">Landscape (16:9)</option>
+                  <option value="portrait">Portrait (9:16)</option>
                 </select>
               </label>
             </div>
@@ -628,8 +671,8 @@
             </div>
             <label>WebGL Entry Path (<code>src</code>) <input id="st-src" type="text" value="games/shadow-strike/index.html"></label>
             <label>Thumbnail Image Path (optional) <input id="st-thumb" type="text" placeholder="games/shadow-strike/thumb.jpg"></label>
-            <label>Description <textarea id="st-desc" rows="2">Built in Unity for mobile browsers. Zero download instant play.</textarea></label>
-            <label>Controls Guide <input id="st-ctrl" type="text" value="Touch drag to move, tap to shoot or jump."></label>
+            <label>Description <textarea id="st-desc" rows="2">Built in Unity WebGL for instant play in any browser.</textarea></label>
+            <label>Controls Guide <input id="st-ctrl" type="text" value="Keyboard/mouse on Web; touch controls on Mobile."></label>
             <div class="studio-actions">
               <button class="btn-primary" id="st-add-draft" type="button">Add Local Preview Card</button>
               <button class="btn-secondary" id="st-test-stage" type="button">Test Player Stage</button>
@@ -823,6 +866,12 @@
     window.scrollTo(0, 0);
   }
   addEventListener('hashchange', route);
+
+  syncDevice(false);
+  let rTimer = null;
+  addEventListener('resize', () => { clearTimeout(rTimer); rTimer = setTimeout(() => syncDevice(true), 120); });
+  const ptrMQ = matchMedia('(pointer: coarse)');
+  if (ptrMQ.addEventListener) ptrMQ.addEventListener('change', () => syncDevice(true));
 
   syncBadges();
   route();
