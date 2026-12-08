@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.55"/>
+  </filter>
+
+    
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2b0912"/>
+    <stop offset="55%" stop-color="#61190c"/>
+    <stop offset="100%" stop-color="#14080d"/>
+  </linearGradient>
+  <radialGradient id="spot" cx="50%" cy="46%" r="55%">
+    <stop offset="0%" stop-color="#ff8c2a" stop-opacity="0.65"/>
+    <stop offset="45%" stop-color="#ff3d1f" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#12060a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="horn" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fff4d6"/>
+    <stop offset="100%" stop-color="#c9934b"/>
+  </linearGradient>
+  <linearGradient id="bullGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2a1614"/>
+    <stop offset="60%" stop-color="#150a0a"/>
+    <stop offset="100%" stop-color="#0a0405"/>
+  </linearGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd166" stop-opacity="0.32"/>
+    <stop offset="100%" stop-color="#ff6b2c" stop-opacity="0"/>
+  </linearGradient>
+
+  </defs>
+  
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <polygon points="140,0 260,0 440,500 220,500" fill="url(#beam)"/>
+  <polygon points="660,0 540,0 360,500 580,500" fill="url(#beam)"/>
+  <rect width="800" height="500" fill="url(#spot)"/>
+  <!-- Arena dirt floor -->
+  <ellipse cx="400" cy="465" rx="440" ry="110" fill="#2a120a"/>
+  <ellipse cx="400" cy="430" rx="340" ry="38" fill="none" stroke="#ff7a2f" stroke-opacity="0.35" stroke-width="3"/>
+  <!-- Balance ring reticle behind bull -->
+  <g transform="translate(400,245)">
+    <circle r="158" fill="none" stroke="#00f5d4" stroke-opacity="0.28" stroke-width="4" stroke-dasharray="18 10"/>
+    <circle r="132" fill="none" stroke="#ffb830" stroke-opacity="0.45" stroke-width="2.5"/>
+    <circle cx="94" cy="-94" r="10" fill="#00f5d4" filter="url(#glow)"/>
+  </g>
+  <!-- Stylized Charging Rodeo Bull -->
+  <g filter="url(#shadow)" transform="translate(400,275)">
+    <!-- Muscular body & hump -->
+    <path d="M-165,30 C-170,-40 -115,-105 -35,-112 C25,-118 78,-88 122,-42 C152,-10 162,25 148,68 L112,72 L95,22 L48,42 L58,108 L20,108 L5,45 L-55,52 L-72,115 L-112,112 L-92,42 L-138,85 L-172,72 Z" fill="url(#bullGrad)" stroke="#ff6b2c" stroke-width="2.5"/>
+    <!-- Whipping tail -->
+    <path d="M138,-18 C178,-42 198,-12 208,22" fill="none" stroke="#ff6b2c" stroke-width="5" stroke-linecap="round"/>
+    <!-- Bull Head lowered charging -->
+    <path d="M-112,-58 C-148,-72 -185,-52 -192,-12 C-195,12 -175,38 -148,42 C-120,46 -98,18 -96,-14 Z" fill="#1a0c0c" stroke="#ff8833" stroke-width="2.5"/>
+    <!-- Horns -->
+    <path d="M-158,-48 C-198,-85 -225,-120 -185,-145 C-194,-115 -168,-88 -134,-62 Z" fill="url(#horn)" filter="url(#glow)"/>
+    <path d="M-118,-56 C-122,-102 -98,-138 -62,-142 C-85,-116 -92,-88 -96,-54 Z" fill="url(#horn)" filter="url(#glow)"/>
+    <!-- Glowing eye & gold nose ring -->
+    <circle cx="-158" cy="-16" r="6" fill="#ff3b1f" filter="url(#glow)"/>
+    <circle cx="-178" cy="28" r="14" fill="none" stroke="#ffd166" stroke-width="4.5" filter="url(#glow)"/>
+  </g>
+  <!-- Dust & ember sparks -->
+  <g fill="#ffb830" filter="url(#glow)">
+    <circle cx="170" cy="395" r="5"/><circle cx="215" cy="368" r="3.5"/><circle cx="595" cy="382" r="5"/>
+    <circle cx="635" cy="348" r="3"/><circle cx="135" cy="312" r="4"/><circle cx="670" cy="290" r="4"/>
+    <circle cx="265" cy="128" r="3.5"/><circle cx="548" cy="115" r="4"/>
+  </g>
+  <!-- High-buck multiplier badge -->
+  <g transform="translate(680,425)" filter="url(#shadow)">
+    <rect x="-56" y="-22" width="112" height="44" rx="12" fill="#180a0c" fill-opacity="0.88" stroke="#ffb830" stroke-width="2"/>
+    <text x="0" y="7" text-anchor="middle" fill="#ffd166" font-family="system-ui,sans-serif" font-weight="900" font-size="22">5.0x</text>
+  </g>
+
+</svg>

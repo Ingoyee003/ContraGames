@@ -511,7 +511,7 @@
             <div class="mini-list">
               ${related.length ? related.map(s => `
                 <a class="mini-game-row" href="#play-${esc(s.id)}">
-                  <div class="mini-thumb" style="--h1:${s.hue[0]};--h2:${s.hue[1]}">${esc(s.title.slice(0, 2).toUpperCase())}</div>
+                  <div class="mini-thumb" style="--h1:${s.hue[0]};--h2:${s.hue[1]}">${s.thumb ? `<img src="${esc(s.thumb)}" alt="" loading="lazy">` : esc(s.title.slice(0, 2).toUpperCase())}</div>
                   <div>
                     <strong>${esc(s.title)}</strong>
                     <span>${esc(s.cats[0])} · ${s.status === 'live' ? 'Live' : 'WebGL Soon'}</span>
@@ -776,7 +776,7 @@
     qDrop.hidden = false;
     qDrop.innerHTML = hits.map(g => `
       <a class="q-item" href="#play-${esc(g.id)}">
-        <span class="q-dot" style="background:linear-gradient(135deg,hsl(${g.hue[0]} 80% 50%),hsl(${g.hue[1]} 80% 34%))">${esc(g.title.charAt(0))}</span>
+        <span class="q-dot" style="background:linear-gradient(135deg,hsl(${g.hue[0]} 80% 50%),hsl(${g.hue[1]} 80% 34%))">${g.thumb ? `<img src="${esc(g.thumb)}" alt="">` : esc(g.title.charAt(0))}</span>
         <div><strong>${esc(g.title)}</strong><span>${esc(g.cats[0])} · ${g.status === 'live' ? 'Live' : 'Upcoming'}</span></div>
       </a>`).join('');
   }

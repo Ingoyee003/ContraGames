@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.55"/>
+  </filter>
+
+    
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#071a2b"/>
+    <stop offset="100%" stop-color="#030a14"/>
+  </linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#18d8ff" stroke-opacity="0.14" stroke-width="1"/>
+  </pattern>
+  <linearGradient id="cBlock" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#6ef3ff"/><stop offset="100%" stop-color="#0891b2"/>
+  </linearGradient>
+  <linearGradient id="gBlock" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#b8ff6b"/><stop offset="100%" stop-color="#4d9b12"/>
+  </linearGradient>
+  <linearGradient id="yBlock" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe17d"/><stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+  <linearGradient id="mBlock" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ff7ae5"/><stop offset="100%" stop-color="#a21caf"/>
+  </linearGradient>
+  <linearGradient id="vBlock" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#4f46e5"/>
+  </linearGradient>
+
+  </defs>
+  
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <!-- Playfield frame -->
+  <rect x="220" y="34" width="360" height="432" rx="14" fill="#04101d" fill-opacity="0.88" stroke="#1ad9ff" stroke-opacity="0.55" stroke-width="3" filter="url(#shadow)"/>
+  <!-- Stacked bottom blocks (42px cells starting x=232) -->
+  <g stroke-width="2">
+    <!-- Row bottom y=418 -->
+    <rect x="234" y="418" width="40" height="40" rx="5" fill="url(#yBlock)" stroke="#fef08a"/>
+    <rect x="276" y="418" width="40" height="40" rx="5" fill="url(#yBlock)" stroke="#fef08a"/>
+    <rect x="318" y="418" width="40" height="40" rx="5" fill="url(#cBlock)" stroke="#a5f3fc"/>
+    <rect x="360" y="418" width="40" height="40" rx="5" fill="url(#cBlock)" stroke="#a5f3fc"/>
+    <rect x="444" y="418" width="40" height="40" rx="5" fill="url(#mBlock)" stroke="#f5d0fe"/>
+    <rect x="486" y="418" width="40" height="40" rx="5" fill="url(#vBlock)" stroke="#c7d2fe"/>
+    <rect x="528" y="418" width="40" height="40" rx="5" fill="url(#vBlock)" stroke="#c7d2fe"/>
+    <!-- Row y=376 -->
+    <rect x="234" y="376" width="40" height="40" rx="5" fill="url(#yBlock)" stroke="#fef08a"/>
+    <rect x="276" y="376" width="40" height="40" rx="5" fill="url(#yBlock)" stroke="#fef08a"/>
+    <rect x="318" y="376" width="40" height="40" rx="5" fill="url(#gBlock)" stroke="#d9f99d"/>
+    <rect x="444" y="376" width="40" height="40" rx="5" fill="url(#mBlock)" stroke="#f5d0fe"/>
+    <rect x="486" y="376" width="40" height="40" rx="5" fill="url(#mBlock)" stroke="#f5d0fe"/>
+    <rect x="528" y="376" width="40" height="40" rx="5" fill="url(#vBlock)" stroke="#c7d2fe"/>
+    <!-- Row y=334 -->
+    <rect x="276" y="334" width="40" height="40" rx="5" fill="url(#gBlock)" stroke="#d9f99d"/>
+    <rect x="318" y="334" width="40" height="40" rx="5" fill="url(#gBlock)" stroke="#d9f99d"/>
+    <rect x="486" y="334" width="40" height="40" rx="5" fill="url(#mBlock)" stroke="#f5d0fe"/>
+  </g>
+  <!-- Ghost landing preview in gap -->
+  <g fill="none" stroke="#18e0ff" stroke-width="2" stroke-dasharray="5 4" opacity="0.7">
+    <rect x="402" y="418" width="40" height="40" rx="5"/>
+    <rect x="360" y="376" width="40" height="40" rx="5"/>
+    <rect x="402" y="376" width="40" height="40" rx="5"/>
+    <rect x="402" y="334" width="40" height="40" rx="5"/>
+  </g>
+  <!-- Motion trails -->
+  <rect x="362" y="130" width="36" height="120" fill="#18e0ff" opacity="0.14"/>
+  <rect x="404" y="90" width="36" height="160" fill="#18e0ff" opacity="0.2"/>
+  <!-- Falling glowing Cyan T/L piece -->
+  <g filter="url(#glow)" stroke="#c4f8ff" stroke-width="2">
+    <rect x="402" y="102" width="40" height="40" rx="5" fill="url(#cBlock)"/>
+    <rect x="360" y="144" width="40" height="40" rx="5" fill="url(#cBlock)"/>
+    <rect x="402" y="144" width="40" height="40" rx="5" fill="url(#cBlock)"/>
+    <rect x="402" y="186" width="40" height="40" rx="5" fill="url(#cBlock)"/>
+  </g>
+  <!-- Line clear flash beam -->
+  <rect x="220" y="433" width="360" height="8" fill="#6ef3ff" opacity="0.45" filter="url(#glow)"/>
+  <!-- Side preview card -->
+  <g transform="translate(645,120)" filter="url(#shadow)">
+    <rect x="-46" y="-56" width="92" height="112" rx="12" fill="#061829" stroke="#285064" stroke-width="2"/>
+    <rect x="-28" y="-22" width="26" height="26" rx="4" fill="url(#gBlock)" stroke="#d9f99d"/>
+    <rect x="0" y="-22" width="26" height="26" rx="4" fill="url(#gBlock)" stroke="#d9f99d"/>
+    <rect x="0" y="6" width="26" height="26" rx="4" fill="url(#yBlock)" stroke="#fef08a"/>
+    <rect x="-28" y="6" width="26" height="26" rx="4" fill="url(#yBlock)" stroke="#fef08a"/>
+  </g>
+
+</svg>

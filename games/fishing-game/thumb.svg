@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.55"/>
+  </filter>
+
+    
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0284c7"/>
+    <stop offset="55%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#fef08a"/>
+  </linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#06b6d4"/>
+    <stop offset="40%" stop-color="#0e7490"/>
+    <stop offset="100%" stop-color="#082f49"/>
+  </linearGradient>
+
+  </defs>
+  
+  <rect width="800" height="240" fill="url(#sky)"/>
+  <!-- Sun glow -->
+  <circle cx="625" cy="110" r="56" fill="#fde047" opacity="0.88" filter="url(#softGlow)"/>
+  <!-- Ocean Underwater Half -->
+  <path d="M0,225 Q100,205 200,225 T400,225 T600,225 T800,225 L800,500 L0,500 Z" fill="url(#sea)"/>
+  <!-- Sunbeams underwater -->
+  <polygon points="360,225 450,225 560,500 320,500" fill="#67e8f9" opacity="0.14"/>
+  <!-- Cozy Wooden Boat -->
+  <g transform="translate(245,205)" filter="url(#shadow)">
+    <path d="M-85,-8 L95,-8 L65,28 L-58,28 Z" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+    <rect x="-55" y="-14" width="125" height="9" rx="4" fill="#f59e0b"/>
+    <!-- Angler silhouette -->
+    <circle cx="-10" cy="-42" r="14" fill="#1e293b"/>
+    <path d="M-24,-26 L8,-26 L12,-8 L-26,-8 Z" fill="#ef4444"/>
+    <!-- Hat -->
+    <ellipse cx="-10" cy="-52" rx="22" ry="6" fill="#eab308"/>
+    <!-- Fishing Rod -->
+    <path d="M8,-22 Q105,-85 195,-58" fill="none" stroke="#fde68a" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+  <!-- Fishing line down into water -->
+  <line x1="440" y1="147" x2="485" y2="352" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="4 3"/>
+  <!-- Bobber at surface -->
+  <g transform="translate(460,225)">
+    <ellipse rx="24" ry="7" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+    <circle r="10" fill="#ef4444"/><path d="M-10,0 A10,10 0 0,0 10,0 Z" fill="#ffffff"/>
+  </g>
+  <!-- Golden Hook & Luminous Underwater Fish -->
+  <g transform="translate(525,365)" filter="url(#glow)">
+    <ellipse cx="0" cy="0" rx="44" ry="24" fill="#fb923c" stroke="#fed7aa" stroke-width="2.5"/>
+    <polygon points="40,0 68,-20 68,20" fill="#f97316"/>
+    <circle cx="-22" cy="-5" r="5" fill="#0f172a"/><circle cx="-23" cy="-6" r="2" fill="#fff"/>
+  </g>
+  <g transform="translate(260,395)" opacity="0.9">
+    <ellipse cx="0" cy="0" rx="34" ry="18" fill="#2dd4bf" stroke="#99f6e4" stroke-width="2"/>
+    <polygon points="-30,0 -52,-15 -52,15" fill="#14b8a6"/>
+    <circle cx="16" cy="-4" r="4" fill="#0f172a"/>
+  </g>
+  <!-- Bubbles -->
+  <g fill="#cffafe" opacity="0.55">
+    <circle cx="485" cy="315" r="5"/><circle cx="472" cy="285" r="3.5"/><circle cx="540" cy="300" r="4"/>
+  </g>
+
+</svg>

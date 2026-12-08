@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.55"/>
+  </filter>
+
+    
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#050817"/>
+    <stop offset="55%" stop-color="#11163b"/>
+    <stop offset="100%" stop-color="#1a0624"/>
+  </linearGradient>
+  <linearGradient id="curve" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0%" stop-color="#00f0ff"/>
+    <stop offset="48%" stop-color="#a855f7"/>
+    <stop offset="82%" stop-color="#ff007f"/>
+    <stop offset="100%" stop-color="#ffd166"/>
+  </linearGradient>
+  <linearGradient id="fillArea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.35"/>
+    <stop offset="50%" stop-color="#a855f7" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#050817" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="danger" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#ff1e56" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#ff1e56" stop-opacity="0.32"/>
+  </linearGradient>
+
+  </defs>
+  
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <!-- Cyber grid -->
+  <g stroke="#3b4d8f" stroke-opacity="0.25" stroke-width="1">
+    <line x1="0" y1="110" x2="800" y2="110"/><line x1="0" y1="205" x2="800" y2="205"/>
+    <line x1="0" y1="300" x2="800" y2="300"/><line x1="0" y1="395" x2="800" y2="395"/>
+    <line x1="130" y1="0" x2="130" y2="500"/><line x1="280" y1="0" x2="280" y2="500"/>
+    <line x1="430" y1="0" x2="430" y2="500"/><line x1="580" y1="0" x2="580" y2="500"/>
+  </g>
+  <!-- Critical hazard edge -->
+  <rect x="650" y="0" width="150" height="500" fill="url(#danger)"/>
+  <line x1="650" y1="0" x2="650" y2="500" stroke="#ff2e63" stroke-opacity="0.5" stroke-dasharray="10 8" stroke-width="2"/>
+  <!-- Area under exponential trajectory -->
+  <path d="M 70,435 Q 340,415 612,132 L 612,435 Z" fill="url(#fillArea)"/>
+  <!-- Trajectory curve -->
+  <path d="M 70,435 Q 340,415 612,132" fill="none" stroke="url(#curve)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- Starfield -->
+  <g fill="#fff" opacity="0.7">
+    <circle cx="120" cy="85" r="2"/><circle cx="240" cy="145" r="2.5"/><circle cx="385" cy="70" r="2"/>
+    <circle cx="510" cy="95" r="1.8"/><circle cx="195" cy="260" r="1.5"/><circle cx="715" cy="210" r="2"/>
+  </g>
+  <!-- Holographic reticle around fighter -->
+  <g transform="translate(612,132)">
+    <circle r="68" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="12 8"/>
+    <!-- Plasma exhaust -->
+    <polygon points="-28,16 -85,54 -44,6" fill="#ff007f" filter="url(#glow)"/>
+    <polygon points="-20,10 -58,34 -32,4" fill="#00f0ff" filter="url(#glow)"/>
+    <!-- Supersonic Cyber Fighter -->
+    <g transform="rotate(-38)">
+      <path d="M44,0 L-18,-22 L-8,-6 L-28,-10 L-18,0 L-28,10 L-8,6 L-18,22 Z" fill="#e2e8f0" stroke="#00f0ff" stroke-width="2.5" filter="url(#shadow)"/>
+      <polygon points="22,0 -2,-6 -2,6" fill="#00f0ff"/>
+    </g>
+  </g>
+  <!-- Multiplier HUD -->
+  <g transform="translate(275,185)" filter="url(#shadow)">
+    <text x="0" y="0" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="64" letter-spacing="-2">8.42<tspan fill="#00f0ff">x</tspan></text>
+    <rect x="-82" y="20" width="164" height="34" rx="17" fill="#00f0ff" fill-opacity="0.18" stroke="#00f0ff" stroke-width="2"/>
+    <text x="0" y="42" text-anchor="middle" fill="#67e8f9" font-family="system-ui,sans-serif" font-weight="800" font-size="14" letter-spacing="2">WARP ACTIVE</text>
+  </g>
+
+</svg>

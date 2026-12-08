@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.55"/>
+  </filter>
+
+    
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#09152b"/>
+    <stop offset="55%" stop-color="#111038"/>
+    <stop offset="100%" stop-color="#061f24"/>
+  </linearGradient>
+  <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+  </linearGradient>
+  <radialGradient id="mine" cx="40%" cy="35%" r="65%">
+    <stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#4c0519"/>
+  </radialGradient>
+
+  </defs>
+  
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <!-- 3x3 Tactical MineGrid Board -->
+  <g transform="translate(212,56)" filter="url(#shadow)">
+    <!-- Row 1 -->
+    <rect x="0" y="0" width="114" height="114" rx="18" fill="#17254a" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="2.5"/>
+    <rect x="130" y="0" width="114" height="114" rx="18" fill="#0b2e33" stroke="#10b981" stroke-width="3"/>
+    <rect x="260" y="0" width="114" height="114" rx="18" fill="#17254a" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="2.5"/>
+    <!-- Row 2 -->
+    <rect x="0" y="130" width="114" height="114" rx="18" fill="#0b2e33" stroke="#10b981" stroke-width="3"/>
+    <rect x="130" y="130" width="114" height="114" rx="18" fill="#3a0d1c" stroke="#f43f5e" stroke-width="3" filter="url(#glow)"/>
+    <rect x="260" y="130" width="114" height="114" rx="18" fill="#0b2e33" stroke="#10b981" stroke-width="3"/>
+    <!-- Row 3 -->
+    <rect x="0" y="260" width="114" height="114" rx="18" fill="#17254a" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="2.5"/>
+    <rect x="130" y="260" width="114" height="114" rx="18" fill="#0b2e33" stroke="#10b981" stroke-width="3"/>
+    <rect x="260" y="260" width="114" height="114" rx="18" fill="#17254a" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="2.5"/>
+
+    <!-- Faceted Emerald Gems -->
+    <g fill="url(#gem)" stroke="#d1fae5" stroke-width="2" filter="url(#glow)">
+      <polygon points="187,22 217,48 187,92 157,48"/>
+      <polygon points="57,152 87,178 57,222 27,178"/>
+      <polygon points="317,152 347,178 317,222 287,178"/>
+      <polygon points="187,282 217,308 187,352 157,308"/>
+    </g>
+    <!-- Unrevealed tile question/circuit motifs -->
+    <g fill="#60a5fa" opacity="0.28">
+      <circle cx="57" cy="57" r="10"/><circle cx="317" cy="57" r="10"/>
+      <circle cx="57" cy="317" r="10"/><circle cx="317" cy="317" r="10"/>
+    </g>
+    <!-- Center Spiky Mine -->
+    <g transform="translate(187,187)" filter="url(#glow)">
+      <path d="M0,-36 L7,-22 L25,-25 L22,-7 L36,0 L22,7 L25,25 L7,22 L0,36 L-7,22 L-25,25 L-22,7 L-36,0 L-22,-7 L-25,-25 L-7,-22 Z" fill="url(#mine)" stroke="#fecdd3" stroke-width="2"/>
+      <circle r="14" fill="#fb7185"/>
+      <circle cx="-4" cy="-4" r="4" fill="#fff"/>
+    </g>
+  </g>
+
+</svg>
