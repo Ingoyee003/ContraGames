@@ -135,33 +135,23 @@
     const inner = g.thumb
       ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)}" loading="lazy" decoding="async">`
       : `<span class="init">${esc(g.title.slice(0, 2).toUpperCase())}</span>`;
-    const isSoon = g.status !== 'live' || !g.src;
-    const badges = [
-      `<span class="mini-tag">${g.orientation === 'portrait' ? '9:16' : '16:9'}</span>`,
-      `<span class="mini-tag unity">${g.engine === 'unity-webgl' ? 'UNITY' : 'HTML5'}</span>`,
-      isSoon ? '<span class="mini-tag soon">SOON</span>' : (g.hot ? '<span class="mini-tag hot">HOT</span>' : '')
-    ].filter(Boolean).join('');
     return `
       <div class="cover" style="--h1:${g.hue[0]};--h2:${g.hue[1]}">
-        <div class="badge-row">${badges}</div>
         ${inner}
-        <span class="play-hover">${isSoon ? 'PREVIEW DETAILS' : 'PLAY NOW'}</span>
+        <span class="play-hover">Play</span>
       </div>`;
   }
 
-  function cardEl(g) {
+  function cardEl(g, compact = false) {
     const card = document.createElement('article');
-    card.className = 'card';
-    const isSoon = g.status !== 'live' || !g.src;
+    const size = compact ? 'sm' : (g.size === 'lg' ? 'lg' : (g.size === 'wide' ? 'wide' : 'sm'));
+    card.className = `card card--${size}`;
     card.innerHTML = `
       <a class="card-link" href="#play-${esc(g.id)}">
         ${coverMarkup(g)}
         <div class="card-meta">
           <h3>${esc(g.title)}</h3>
-          <div class="card-sub">
-            <span>${esc(g.cats[0])} · ${esc(g.input)}</span>
-            <span class="card-stat">${isSoon ? 'WebGL Soon' : g.rating + '%'}</span>
-          </div>
+          <span>${esc(g.cats[0])}</span>
         </div>
       </a>
       <button class="fav-btn" type="button" aria-label="Favorite ${esc(g.title)}" aria-pressed="${favs.has(g.id)}">${HEART_SVG}</button>`;
@@ -204,13 +194,12 @@
 
   function syncSidebar() {
     $$('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === state.view && state.cat === 'all'));
-    $$('[data-orient]').forEach(b => b.setAttribute('aria-pressed', String(state.orient === b.dataset.orient)));
     $$('[data-dock]').forEach(b => b.classList.toggle('active', b.dataset.dock === state.view));
 
     const counts = genreCounts(allEntries());
     const sideCats = $('#side-cats');
     sideCats.innerHTML = '';
-    Object.entries(counts).forEach(([cat, n]) => {
+    Object.entries(counts).filter(([, n]) => n > 0).forEach(([cat, n]) => {
       const btn = document.createElement('button');
       btn.className = 'side-link' + (state.cat === cat ? ' active' : '');
       btn.type = 'button';
@@ -229,85 +218,19 @@
   /* ---------- Home / Discover View ---------- */
   function renderHome() {
     syncSidebar();
-    const live = liveGames();
-    const upcoming = upcomingGames();
-    const spot = live.find(g => g.featured) || live[0] || null;
     const recentItems = recent.map(findById).filter(g => g && !g.isPreview && g.status === 'live').slice(0, 6);
     const counts = genreCounts(allEntries());
 
     const titleMap = {
-      home: state.q ? `Search: "${state.q}"` : (state.cat === 'all' ? 'Playable Games' : `${state.cat} Games`),
-      trending: 'Hot & Trending Games',
-      new: 'New Releases',
+      home: state.q ? `Search: "${state.q}"` : (state.cat === 'all' ? 'Games' : state.cat),
+      trending: 'Popular Games',
       saved: 'Saved Games'
     };
-    const showHero = state.view === 'home' && !state.q && state.cat === 'all' && state.orient === 'any';
+    const showRecent = state.view === 'home' && !state.q && state.cat === 'all' && recentItems.length > 0;
 
     app.innerHTML = `
-      ${showHero ? `
-      <section class="bento" aria-label="Platform Spotlight">
-        ${spot ? `
-        <div class="hero-spot" style="--spot-h1:${spot.hue[0]};--spot-h2:${spot.hue[1]}">
-          <div class="hero-top">
-            <span class="spot-pill">FEATURED GAME</span>
-            <span class="spot-meta-tag">${spot.orientation === 'portrait' ? '9:16 Portrait' : '16:9 Landscape'}</span>
-            <span class="spot-meta-tag">${esc(spot.cats.join(' / '))}</span>
-            <span class="spot-meta-tag">0 MB Download</span>
-          </div>
-          <div class="hero-body">
-            <h1>Play <span>${esc(spot.title)}</span> Now.</h1>
-            <p>${esc(spot.desc || 'Play instantly in your browser with zero downloads.')}</p>
-          </div>
-          <div class="hero-actions">
-            <a class="btn-primary" href="#play-${esc(spot.id)}">Play in Browser &rarr;</a>
-            <a class="btn-secondary" href="#studio">Upload Unity WebGL</a>
-          </div>
-        </div>` : `
-        <div class="hero-spot" style="--spot-h1:14;--spot-h2:234">
-          <div class="hero-top">
-            <span class="spot-pill">INSTANT WEB GAMES</span>
-            <span class="spot-meta-tag">Unity WebGL Ready</span>
-            <span class="spot-meta-tag">0 MB Download</span>
-            <span class="spot-meta-tag">Detected: ${CURRENT_DEVICE === 'mobile' ? 'Mobile Touch' : 'Web Desktop'}</span>
-          </div>
-          <div class="hero-body">
-            <h1>Play Online. <span>Zero Downloads.</span></h1>
-            <p>Launch Unity WebGL and browser games straight on the website—automatically adapted whether you are on desktop web or a phone.</p>
-          </div>
-          <div class="hero-actions">
-            <a class="btn-primary" href="#studio">Upload First Unity Game &rarr;</a>
-            <a class="btn-secondary" href="#play-preview-stage">Preview WebGL Player</a>
-          </div>
-        </div>`}
-        <div class="bento-side">
-          <a class="bento-tile hot-tile" href="#play-preview-stage">
-            <div>
-              <span class="tile-kicker">ADAPTIVE PLAYER STAGE</span>
-              <h3>Auto Web / Mobile Stage</h3>
-              <p>Detects desktop web vs touch screen automatically and signals your Unity WebGL build with the player mode.</p>
-            </div>
-            <div class="tile-foot"><span>Test Player Container</span><span>Open Stage &rarr;</span></div>
-          </a>
-          <a class="bento-tile accent-tile" href="#studio">
-            <div>
-              <span class="tile-kicker">CREATOR STUDIO</span>
-              <h3>Unity WebGL Pipeline</h3>
-              <p>Drop exported Unity WebGL builds into <code>games/</code> and publish via <code>games.json</code>.</p>
-            </div>
-            <div class="tile-foot"><span>${live.length} Live · ${upcoming.length} Queued</span><span>Open Studio &rarr;</span></div>
-          </a>
-        </div>
-      </section>
-
-      <section class="pillars" aria-label="Platform Highlights">
-        <div class="pillar"><div class="pillar-ico">&#9889;</div><div><b>Zero Downloads</b><span>Play Unity WebGL directly in browser</span></div></div>
-        <div class="pillar"><div class="pillar-ico">&#128269;</div><div><b>Auto Device Detection</b><span>Adapts stage &amp; controls for Web or Mobile</span></div></div>
-        <div class="pillar"><div class="pillar-ico">&#127918;</div><div><b>Unity WebGL Ready</b><span>Gzip &amp; Brotli headers configured</span></div></div>
-        <div class="pillar"><div class="pillar-ico">&#128190;</div><div><b>Instant Library</b><span>Search, genres, favorites &amp; history</span></div></div>
-      </section>` : ''}
-
-      ${recentItems.length && showHero ? `
-      <section aria-label="Continue Playing">
+      ${showRecent ? `
+      <section class="recent-wrap" aria-label="Continue Playing">
         <div class="section-head"><h2>Continue Playing</h2></div>
         <div class="grid compact" id="recent-grid"></div>
       </section>` : ''}
@@ -315,67 +238,26 @@
       <nav class="rail" id="rail" aria-label="Categories"></nav>
 
       <div class="section-head">
-        <h2>${esc(titleMap[state.view] || 'Playable Games')}</h2>
+        <h2>${esc(titleMap[state.view] || 'Games')}</h2>
         <div class="filters">
-          <select id="f-device" aria-label="Filter by detected device">
-            <option value="auto">Auto (${CURRENT_DEVICE === 'mobile' ? 'Mobile' : 'Web'})</option>
-            <option value="all">All Devices</option>
-            <option value="desktop">Desktop Web</option>
-            <option value="mobile">Mobile Touch</option>
-          </select>
-          <select id="f-orient" aria-label="Filter by screen orientation">
-            <option value="any">Any Screen</option>
-            <option value="portrait">Portrait (9:16)</option>
-            <option value="landscape">Landscape (16:9)</option>
-          </select>
           <select id="f-sort" aria-label="Sort games">
             <option value="featured">Featured</option>
             <option value="plays">Most Played</option>
-            <option value="top">Top Rated</option>
-            <option value="new">Newest</option>
             <option value="az">A to Z</option>
           </select>
-          <span class="count-pill" id="count-pill"></span>
         </div>
       </div>
 
-      <div class="grid" id="grid"></div>
-
-      ${upcoming.length && state.view !== 'saved' ? `
-      <section aria-label="Upcoming Unity WebGL Games">
-        <div class="section-head">
-          <h2>Upcoming Unity WebGL Drops</h2>
-          <span class="count-pill">${upcoming.length} queued</span>
-        </div>
-        <div class="grid" id="upcoming-grid"></div>
-      </section>` : ''}
-
-      ${showHero ? `
-      <section aria-label="Browse by Genre">
-        <div class="section-head"><h2>Browse Genres</h2></div>
-        <div class="genre-cards" id="genre-cards">
-          ${GENRES.map(gn => `
-            <button class="genre-card" type="button" data-g="${esc(gn.name)}" style="--gh:${gn.hue}">
-              <strong>${esc(gn.name)}</strong>
-              <span>${counts[gn.name] || 0} ${counts[gn.name] === 1 ? 'game' : 'games'}</span>
-            </button>`).join('')}
-        </div>
-      </section>` : ''}
-
-      <aside class="ad-slot" aria-label="Ad Banner Placement">
-        <span>AD BANNER SLOT · 728&times;90 / 320&times;50</span>
-        <span>Ready for AdSense / Web Game Monetization</span>
-      </aside>
+      <div class="grid mosaic" id="grid"></div>
     `;
 
-    if (recentItems.length && showHero) {
+    if (showRecent) {
       const rg = $('#recent-grid');
-      recentItems.forEach(g => rg.appendChild(cardEl(g)));
+      recentItems.forEach(g => rg.appendChild(cardEl(g, true)));
     }
 
-    // Category rail
     const rail = $('#rail');
-    const railItems = [['all', 'All Games', allEntries().length], ...GENRES.map(g => [g.name, g.name, counts[g.name] || 0])];
+    const railItems = [['all', 'All', allEntries().length], ...GENRES.filter(g => (counts[g.name] || 0) > 0).map(g => [g.name, g.name, counts[g.name]])];
     railItems.forEach(([key, label, n]) => {
       const b = document.createElement('button');
       b.className = 'chip';
@@ -386,16 +268,8 @@
       rail.appendChild(b);
     });
 
-    if ($('#genre-cards')) {
-      $$('#genre-cards .genre-card').forEach(btn => {
-        btn.addEventListener('click', () => { state.cat = btn.dataset.g; renderHome(); });
-      });
-    }
-
-    const fd = $('#f-device'), fo = $('#f-orient'), fs = $('#f-sort');
-    fd.value = state.deviceFilter; fo.value = state.orient; fs.value = state.sort;
-    fd.addEventListener('change', e => { state.deviceFilter = e.target.value; paintCatalog(); });
-    fo.addEventListener('change', e => { state.orient = e.target.value; paintCatalog(); syncSidebar(); });
+    const fs = $('#f-sort');
+    fs.value = state.sort;
     fs.addEventListener('change', e => { state.sort = e.target.value; paintCatalog(); });
 
     paintCatalog();
@@ -406,23 +280,17 @@
     if (!grid) return;
     const pool = state.view === 'saved' ? allEntries() : liveGames();
     const list = filterList(pool);
-    $('#count-pill').textContent = `${list.length} ${list.length === 1 ? 'game' : 'games'}`;
     grid.innerHTML = '';
 
     if (!list.length) {
-      const hasAnyLive = liveGames().length > 0;
       grid.innerHTML = `
         <div class="empty-box">
-          <h3>${state.view === 'saved' ? 'No Saved Games Yet' : (hasAnyLive ? 'No Matching Live Games' : 'Ready for Your Unity WebGL Games')}</h3>
+          <h3>${state.view === 'saved' ? 'No Saved Games Yet' : 'No Matching Games'}</h3>
           <p>${state.view === 'saved'
-            ? 'Tap the heart icon on any game card to save it here.'
-            : (hasAnyLive
-              ? 'Try clearing your search or changing the orientation or genre filters.'
-              : 'No playable Unity WebGL builds are uploaded yet. Use Creator Studio to register your first Unity WebGL export or test the WebGL player stage.')}</p>
+            ? 'Tap the heart on any game card to save it here.'
+            : 'Try clearing your search or switching genres.'}</p>
           <div class="empty-actions">
-            ${!hasAnyLive && state.view !== 'saved'
-              ? '<a class="btn-primary" href="#studio">Upload Unity WebGL</a><a class="btn-secondary" href="#play-preview-stage">Test WebGL Player</a>'
-              : '<button class="btn-primary" id="reset-filters" type="button">Reset Filters</button>'}
+            <button class="btn-primary" id="reset-filters" type="button">Show All Games</button>
           </div>
         </div>`;
       if ($('#reset-filters')) {
@@ -434,17 +302,11 @@
         });
       }
     } else {
+      const isCompactGrid = Boolean(state.q || state.cat !== 'all' || state.view === 'saved' || state.sort === 'az');
+      grid.classList.toggle('mosaic', !isCompactGrid);
       const frag = document.createDocumentFragment();
-      list.forEach(g => frag.appendChild(cardEl(g)));
+      list.forEach(g => frag.appendChild(cardEl(g, isCompactGrid)));
       grid.appendChild(frag);
-    }
-
-    const upGrid = $('#upcoming-grid');
-    if (upGrid) {
-      upGrid.innerHTML = '';
-      const upList = filterList(upcomingGames());
-      upGrid.closest('section').hidden = upList.length === 0;
-      upList.forEach(g => upGrid.appendChild(cardEl(g)));
     }
   }
 
@@ -468,19 +330,17 @@
       <div class="play-layout">
         <section>
           <div class="crumbs">
-            <a href="#home">Discover</a>
+            <a href="#home">Games</a>
             <span>/</span>
-            <span>${esc(g.cats.join(', '))}</span>
+            <span>${esc(g.cats[0])}</span>
             <span>/</span>
             <span>${esc(g.title)}</span>
           </div>
           <div class="play-title-row">
             <h1>${esc(g.title)}</h1>
             <div class="play-badges">
-              <span class="badge-tag accent">${g.engine === 'unity-webgl' ? 'Unity WebGL' : 'HTML5'}</span>
-              <span class="badge-tag">${g.orientation === 'portrait' ? '9:16 Portrait' : '16:9 Landscape'}</span>
-              <span class="badge-tag">${CURRENT_DEVICE === 'mobile' ? 'Touch Mode' : 'Web Mode'}</span>
-              <span class="badge-tag">${isLive ? 'Instant Play' : 'Coming Soon'}</span>
+              <span class="badge-tag">${esc(g.cats[0])}</span>
+              <span class="badge-tag">${g.orientation === 'portrait' ? '9:16' : '16:9'}</span>
             </div>
           </div>
 
@@ -507,25 +367,17 @@
 
         <aside class="play-side">
           <div class="side-box">
-            <h3>${related.length ? 'More on ContraGames' : 'Ready to Upload'}</h3>
+            <h3>More Games</h3>
             <div class="mini-list">
-              ${related.length ? related.map(s => `
+              ${related.map(s => `
                 <a class="mini-game-row" href="#play-${esc(s.id)}">
                   <div class="mini-thumb" style="--h1:${s.hue[0]};--h2:${s.hue[1]}">${s.thumb ? `<img src="${esc(s.thumb)}" alt="" loading="lazy">` : esc(s.title.slice(0, 2).toUpperCase())}</div>
                   <div>
                     <strong>${esc(s.title)}</strong>
-                    <span>${esc(s.cats[0])} · ${s.status === 'live' ? 'Live' : 'WebGL Soon'}</span>
+                    <span>${esc(s.cats[0])}</span>
                   </div>
-                </a>`).join('') : '<p style="margin:0;font-size:13px;color:var(--muted)">Upload Unity WebGL builds in Creator Studio to fill this recommendations rail.</p>'}
+                </a>`).join('')}
             </div>
-          </div>
-          <div class="side-box">
-            <h3>Platform Specs</h3>
-            <p style="margin:0;font-size:13px;color:var(--muted)">
-              Engine: <strong style="color:var(--ink)">${g.engine === 'unity-webgl' ? 'Unity WebGL' : 'HTML5'}</strong><br>
-              Screen: <strong style="color:var(--ink)">${g.orientation === 'portrait' ? 'Portrait (9:16)' : 'Landscape (16:9)'}</strong><br>
-              Download: <strong style="color:var(--mint)">0 MB · Direct Browser</strong>
-            </p>
           </div>
         </aside>
       </div>

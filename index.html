@@ -3,17 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090B16">
+  <meta name="theme-color" content="#060e1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="ContraGames — Instant web gaming platform. Play uploaded Unity WebGL and browser games directly on any device with zero downloads.">
-  <title>ContraGames — Instant Browser Games</title>
+  <meta name="description" content="ContraGames — Instant browser games. Play directly on any device with zero downloads.">
+  <title>ContraGames</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -25,12 +31,12 @@
             <svg viewBox="0 0 36 36" fill="none">
               <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#cg-grad)"/>
               <path d="M12 18h6m-3-3v6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-              <circle cx="24" cy="15.5" r="2" fill="#22E3A0"/>
-              <circle cx="26.5" cy="20.5" r="2" fill="#FFB830"/>
+              <circle cx="24" cy="15.5" r="2" fill="#5ef2ff"/>
+              <circle cx="26.5" cy="20.5" r="2" fill="#a7f3d0"/>
               <defs>
                 <linearGradient id="cg-grad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FF5A2C"/>
-                  <stop offset="1" stop-color="#6370FF"/>
+                  <stop stop-color="#00d2ff"/>
+                  <stop offset="1" stop-color="#3a7bd5"/>
                 </linearGradient>
               </defs>
             </svg>
@@ -41,21 +47,17 @@
 
       <div class="search-wrap" role="search">
         <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search games, genres, tags..." autocomplete="off" enterkeyhint="search" aria-label="Search games">
+        <input id="q" type="search" placeholder="Search games..." autocomplete="off" enterkeyhint="search" aria-label="Search games">
         <button class="q-clear" id="q-clear" type="button" aria-label="Clear search" hidden>&times;</button>
         <kbd class="q-kbd">/</kbd>
         <div class="q-dropdown" id="q-dropdown" hidden></div>
       </div>
 
       <div class="top-actions">
-        <span class="device-pill" id="device-pill" title="Automatically detected player environment">Web</span>
+        <span class="device-pill" id="device-pill" title="Detected device mode">Web</span>
         <a class="icon-btn saved-top-btn" href="#saved" aria-label="Saved Games" title="Saved Games">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5Z"/></svg>
           <span class="top-badge" id="top-saved-count">0</span>
-        </a>
-        <a class="pill-btn studio-pill" href="#studio" title="Upload & Configure Unity WebGL Games">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7L12 2Z"/><path d="m12 22V12m0 0 8.5-5M12 12 3.5 7"/></svg>
-          <span>Upload WebGL</span>
         </a>
         <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to light theme" title="Toggle Theme">
           <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
@@ -68,51 +70,25 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar" aria-label="Platform Navigation">
       <div class="side-section">
-        <div class="side-label">Browse</div>
+        <div class="side-label">Explore</div>
         <button class="side-link" data-nav="home" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
-          <span>Discover</span>
+          <span>All Games</span>
         </button>
         <button class="side-link" data-nav="trending" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
-          <span>Hot &amp; Trending</span>
-        </button>
-        <button class="side-link" data-nav="new" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3 2.4 5.2L20 9l-4 4 1 5.6L12 16l-5 2.6 1-5.6-4-4 5.6-.8L12 3Z"/></svg>
-          <span>New Releases</span>
+          <span>Popular</span>
         </button>
         <button class="side-link" data-nav="saved" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5Z"/></svg>
-          <span>Saved Games</span>
+          <span>Saved</span>
           <em class="side-badge" id="saved-count">0</em>
-        </button>
-        <button class="side-link" data-nav="studio" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7L12 2Z"/></svg>
-          <span>Creator Studio</span>
-        </button>
-      </div>
-
-      <div class="side-section">
-        <div class="side-label">Screen Mode</div>
-        <button class="side-link" data-orient="portrait" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-          <span>Portrait (9:16)</span>
-        </button>
-        <button class="side-link" data-orient="landscape" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M18 11v2"/></svg>
-          <span>Landscape (16:9)</span>
         </button>
       </div>
 
       <div class="side-section">
         <div class="side-label">Genres</div>
         <div id="side-cats" class="side-cats"></div>
-      </div>
-
-      <div class="side-card">
-        <div class="side-card-tag">UNITY WEBGL HOSTING</div>
-        <p>Drop Unity WebGL exports into <code>games/&lt;slug&gt;/</code> and register in <code>games.json</code>.</p>
-        <a class="btn-mini" href="#studio">Manage Uploads</a>
       </div>
     </aside>
     <div class="scrim" id="scrim" hidden></div>
@@ -123,19 +99,15 @@
   <nav class="mobile-dock" aria-label="Quick Navigation">
     <button class="dock-btn" data-dock="home" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
-      <span>Home</span>
+      <span>Games</span>
     </button>
     <button class="dock-btn" data-dock="trending" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
-      <span>Hot</span>
+      <span>Popular</span>
     </button>
     <button class="dock-btn" data-dock="saved" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5Z"/></svg>
       <span>Saved</span>
-    </button>
-    <button class="dock-btn" data-dock="studio" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7L12 2Z"/></svg>
-      <span>Upload</span>
     </button>
     <button class="dock-btn" data-dock="search" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -145,16 +117,8 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div>
-        <strong>CONTRA<span>GAMES</span></strong>
-        <p>Instant browser gaming platform · Zero downloads · Built for Unity WebGL &amp; HTML5.</p>
-      </div>
-      <div class="footer-links">
-        <a href="#home">Discover</a>
-        <a href="#trending">Trending</a>
-        <a href="#saved">Saved</a>
-        <a href="#studio">Upload Unity WebGL</a>
-      </div>
+      <strong>CONTRA<span>GAMES</span></strong>
+      <p>Instant browser games · Zero downloads</p>
     </div>
   </footer>
 

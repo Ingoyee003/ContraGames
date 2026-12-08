@@ -75,7 +75,7 @@
     <circle cx="265" cy="128" r="3.5"/><circle cx="548" cy="115" r="4"/>
   </g>
   <!-- High-buck multiplier badge -->
-  <g transform="translate(680,425)" filter="url(#shadow)">
+  <g transform="translate(680,330)" filter="url(#shadow)">
     <rect x="-56" y="-22" width="112" height="44" rx="12" fill="#180a0c" fill-opacity="0.88" stroke="#ffb830" stroke-width="2"/>
     <text x="0" y="7" text-anchor="middle" fill="#ffd166" font-family="system-ui,sans-serif" font-weight="900" font-size="22">5.0x</text>
   </g>
