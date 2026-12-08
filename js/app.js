@@ -57,7 +57,7 @@
     document.documentElement.dataset.device = CURRENT_DEVICE;
     const dp = $('#device-pill');
     if (dp) dp.textContent = CURRENT_DEVICE === 'mobile' ? 'Mobile' : 'Web';
-    if (changed && rerender) route();
+    if (changed && rerender && !location.hash.startsWith('#play-')) route();
   }
 
   const PREVIEW_TEMPLATE = prep({
@@ -122,13 +122,52 @@
     const n = favs.size;
     $('#saved-count').textContent = n;
     $('#top-saved-count').textContent = n;
+    const dockBadge = $('#dock-saved-count');
+    if (dockBadge) {
+      dockBadge.textContent = n;
+      dockBadge.hidden = n === 0;
+    }
+    const savedPill = $('#saved-count-pill');
+    if (savedPill) savedPill.textContent = `${n} ${n === 1 ? 'game' : 'games'}`;
+    const clearBtn = $('#clear-saved-btn');
+    if (clearBtn) clearBtn.hidden = n === 0;
+  }
+
+  function syncFavButtons(id) {
+    const isFav = favs.has(id);
+    $$('.fav-btn').forEach(btn => {
+      if (btn.dataset.id === id) btn.setAttribute('aria-pressed', String(isFav));
+    });
+    const playFav = $('#fav-btn');
+    if (playFav && playFav.dataset.id === id) {
+      playFav.setAttribute('aria-pressed', String(isFav));
+      playFav.textContent = isFav ? 'Saved' : 'Save';
+    }
   }
 
   function toggleFav(id) {
-    if (favs.has(id)) { favs.delete(id); toast('Removed from Saved Games'); }
-    else { favs.add(id); toast('Saved to Favorites'); }
+    const adding = !favs.has(id);
+    if (adding) { favs.add(id); toast('Saved to Favorites'); }
+    else { favs.delete(id); toast('Removed from Saved'); }
     store.set('favs', [...favs]);
     syncBadges();
+    syncFavButtons(id);
+
+    if (state.view === 'saved' && $('#grid')) {
+      if (!adding) {
+        const card = $(`#grid .card[data-id="${CSS.escape(id)}"]`);
+        if (card) {
+          card.classList.add('card--leaving');
+          setTimeout(() => {
+            if (state.view === 'saved' && $('#grid')) paintCatalog();
+          }, 190);
+        } else {
+          paintCatalog();
+        }
+      } else {
+        paintCatalog();
+      }
+    }
   }
 
   function coverMarkup(g) {
@@ -138,7 +177,7 @@
     return `
       <div class="cover" style="--h1:${g.hue[0]};--h2:${g.hue[1]}">
         ${inner}
-        <span class="play-hover">Play</span>
+        <span class="play-hover"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3.2v9.6a.7.7 0 0 0 1.07.6l7.8-4.8a.7.7 0 0 0 0-1.2l-7.8-4.8A.7.7 0 0 0 4 3.2Z"/></svg>Play</span>
       </div>`;
   }
 
@@ -146,6 +185,9 @@
     const card = document.createElement('article');
     const size = compact ? 'sm' : (g.size === 'lg' ? 'lg' : (g.size === 'wide' ? 'wide' : 'sm'));
     card.className = `card card--${size}`;
+    card.dataset.id = g.id;
+    card.style.setProperty('--h1', g.hue[0]);
+    card.style.setProperty('--h2', g.hue[1]);
     card.innerHTML = `
       <a class="card-link" href="#play-${esc(g.id)}">
         ${coverMarkup(g)}
@@ -154,12 +196,11 @@
           <span>${esc(g.cats[0])}</span>
         </div>
       </a>
-      <button class="fav-btn" type="button" aria-label="Favorite ${esc(g.title)}" aria-pressed="${favs.has(g.id)}">${HEART_SVG}</button>`;
+      <button class="fav-btn" data-id="${esc(g.id)}" type="button" aria-label="Favorite ${esc(g.title)}" aria-pressed="${favs.has(g.id)}">${HEART_SVG}</button>`;
     card.querySelector('.fav-btn').addEventListener('click', e => {
       e.preventDefault();
       e.stopPropagation();
       toggleFav(g.id);
-      e.currentTarget.setAttribute('aria-pressed', String(favs.has(g.id)));
     });
     return card;
   }
@@ -238,8 +279,12 @@
       <nav class="rail" id="rail" aria-label="Categories"></nav>
 
       <div class="section-head">
-        <h2>${esc(titleMap[state.view] || 'Games')}</h2>
+        <div class="head-left">
+          <h2>${esc(titleMap[state.view] || 'Games')}</h2>
+          ${state.view === 'saved' ? `<span class="count-pill" id="saved-count-pill">${favs.size} ${favs.size === 1 ? 'game' : 'games'}</span>` : ''}
+        </div>
         <div class="filters">
+          ${state.view === 'saved' ? `<button class="btn-secondary btn-compact" id="clear-saved-btn" type="button" ${favs.size === 0 ? 'hidden' : ''}>Clear All</button>` : ''}
           <select id="f-sort" aria-label="Sort games">
             <option value="featured">Featured</option>
             <option value="plays">Most Played</option>
@@ -271,6 +316,18 @@
     const fs = $('#f-sort');
     fs.value = state.sort;
     fs.addEventListener('change', e => { state.sort = e.target.value; paintCatalog(); });
+
+    if ($('#clear-saved-btn')) {
+      $('#clear-saved-btn').addEventListener('click', () => {
+        const removed = [...favs];
+        favs.clear();
+        store.set('favs', []);
+        syncBadges();
+        removed.forEach(syncFavButtons);
+        paintCatalog();
+        toast('Cleared Saved Games');
+      });
+    }
 
     paintCatalog();
   }
@@ -354,7 +411,7 @@
             </div>
             <div class="stage-bar-group">
               <button class="btn-secondary" id="like-btn" type="button" aria-pressed="${likes.has(g.id)}">Upvote · ${g.rating}%</button>
-              <button class="btn-secondary" id="fav-btn" type="button" aria-pressed="${favs.has(g.id)}">${favs.has(g.id) ? 'Saved' : 'Save'}</button>
+              <button class="btn-secondary" id="fav-btn" data-id="${esc(g.id)}" type="button" aria-pressed="${favs.has(g.id)}">${favs.has(g.id) ? 'Saved' : 'Save'}</button>
               <button class="btn-secondary" id="share-btn" type="button">Share</button>
             </div>
           </div>
@@ -692,11 +749,19 @@
     themeBtn.dataset.themeEff = t;
     themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = t === 'dark' ? '#090B16' : '#EDF1F8';
+    if (meta) meta.content = t === 'dark' ? '#050c17' : '#e7f2fb';
     store.set('theme', t);
   }
   applyTheme(store.get('theme', 'dark'));
   themeBtn.addEventListener('click', () => applyTheme(rootEl.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  addEventListener('storage', e => {
+    if (e.key !== 'cg:favs') return;
+    favs = new Set(store.get('favs', []));
+    syncBadges();
+    allEntries().forEach(g => syncFavButtons(g.id));
+    if (state.view === 'saved' && $('#grid')) paintCatalog();
+  });
 
   /* ---------- Router & Boot ---------- */
   function route() {
