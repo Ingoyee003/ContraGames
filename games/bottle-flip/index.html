@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#03040C">
+  <title>Bottle Flip</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #161036 0%, #090B1E 55%, #03040C 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #frame {
+      position: relative;
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      overflow: hidden;
+      background: #060715;
+      touch-action: none;
+      transition: box-shadow 0.3s ease;
+    }
+    @media (min-width: 800px) and (max-aspect-ratio: 4/5) {
+      #frame {
+        border-radius: 26px;
+        border: 1px solid rgba(0, 245, 212, 0.3);
+        box-shadow: 0 0 40px rgba(0, 245, 212, 0.15), 0 30px 90px rgba(0, 0, 0, 0.85);
+      }
+    }
+    #unity-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+      background: #060715;
+    }
+    #loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      background: radial-gradient(circle at 50% 45%, #1B1340 0%, #07091B 65%);
+      transition: opacity 0.45s ease;
+      z-index: 2;
+    }
+    #loader.done { opacity: 0; pointer-events: none; }
+    .logo {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      color: #00F5D4;
+      text-shadow: 0 0 20px rgba(0, 245, 212, 0.6), 0 4px 20px rgba(0, 0, 0, 0.7);
+      margin-left: 0.3em;
+      text-align: center;
+    }
+    .logo span {
+      color: #FFBE0B;
+      display: block;
+      text-align: center;
+      font-size: 46px;
+      letter-spacing: 0.14em;
+      margin-top: 2px;
+      margin-left: 0.14em;
+      text-shadow: 0 0 24px rgba(255, 0, 127, 0.7);
+    }
+    .bar {
+      width: min(68%, 340px);
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(0, 245, 212, 0.25);
+      overflow: hidden;
+      padding: 1px;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #00F5D4, #FF007F, #FFBE0B);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.8);
+      transition: width 0.18s ease-out;
+    }
+    .hint {
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: #00F5D4;
+      text-transform: uppercase;
+      font-family: monospace;
+    }
+    #warning {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 3;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    #warning div { background: rgba(255, 0, 127, 0.94); padding: 10px 14px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="frame">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loader">
+        <div class="logo">CYBER<span>BOTTLE FLIP</span></div>
+        <div class="bar"><i id="bar-fill"></i></div>
+        <div class="hint" id="loader-hint">INITIALIZING SYSTEM</div>
+      </div>
+      <div id="warning"></div>
+    </div>
+  </div>
+
+  <!-- @@PACKED_ASSETS@@ -->
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var loader = document.querySelector("#loader");
+    var barFill = document.querySelector("#bar-fill");
+    var hint = document.querySelector("#loader-hint");
+
+    function unityShowBanner(msg, type) {
+      var warningBanner = document.querySelector("#warning");
+      var div = document.createElement("div");
+      div.innerHTML = msg;
+      if (type === "warning") div.style.background = "rgba(255,190,11,0.95)", div.style.color = "#1F1200";
+      if (type === "error") div.style.background = "rgba(255,0,127,0.95)";
+      warningBanner.appendChild(div);
+      if (type !== "error") {
+        setTimeout(function () {
+          if (div.parentNode) div.parentNode.removeChild(div);
+        }, 6000);
+      }
+    }
+
+    // @@BOOTSTRAP_START@@
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/Build.loader.js";
+    var config = {
+      arguments: [],
+      dataUrl: buildUrl + "/Build.data",
+      frameworkUrl: buildUrl + "/Build.framework.js",
+      codeUrl: buildUrl + "/Build.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Freebuff",
+      productName: "Bottle Flip",
+      productVersion: "1.0.0",
+      showBanner: unityShowBanner
+    };
+
+    config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    window.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+
+    document.querySelector("#loader").style.display = "flex";
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        barFill.style.width = Math.round(progress * 100) + "%";
+        if (progress > 0.45) hint.textContent = "CHARGING CAPACITORS";
+        if (progress > 0.9) hint.textContent = "SYNCHRONIZING GYROS";
+      }).then(function (unityInstance) {
+        window.unityInstance = unityInstance;
+        loader.classList.add("done");
+        setTimeout(function () { loader.style.display = "none"; }, 500);
+        canvas.focus();
+      }).catch(function (message) {
+        hint.textContent = "SYSTEM ERROR";
+        unityShowBanner("Could not load the game: " + message, "error");
+      });
+    };
+    script.onerror = function () {
+      hint.textContent = "SYSTEM ERROR";
+      unityShowBanner("Could not load the game build files.", "error");
+    };
+    document.body.appendChild(script);
+    // @@BOOTSTRAP_END@@
+  </script>
+</body>
+</html>
