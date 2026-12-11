@@ -298,13 +298,15 @@ button { cursor: pointer; }
   right: -5px;
   min-width: 17px;
   height: 17px;
-  padding: 0 4px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--aqua);
   color: #041322;
-  font: 700 10px/17px var(--f-mono);
+  font: 800 10px/17px var(--f-body);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
+.top-badge[hidden] { display: none; }
 
 /* ---------- Floating Glass Shell + Sidebar ---------- */
 .shell {
@@ -368,7 +370,8 @@ button { cursor: pointer; }
 }
 .side-badge {
   margin-left: auto;
-  font: 600 11px var(--f-mono);
+  font: 700 11px var(--f-body);
+  font-variant-numeric: tabular-nums;
   font-style: normal;
   padding: 2px 7px;
   border-radius: 999px;
@@ -978,10 +981,12 @@ button { cursor: pointer; }
   border-radius: 999px;
   background: var(--aqua);
   color: #041322;
-  font: 700 9.5px/15px var(--f-mono);
+  font: 800 9.5px/15px var(--f-body);
+  font-variant-numeric: tabular-nums;
   font-style: normal;
   text-align: center;
 }
+.dock-badge[hidden] { display: none; }
 
 /* ---------- Responsive Breakpoints ---------- */
 @media (hover: none) {

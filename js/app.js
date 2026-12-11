@@ -118,10 +118,36 @@
     setTimeout(() => item.remove(), 2400);
   }
 
+  function validFavIds() {
+    if (!MANIFEST.length) return [...favs];
+    const valid = new Set(liveGames().map(g => g.id));
+    return [...favs].filter(id => valid.has(id));
+  }
+
+  function pruneSavedState() {
+    if (!MANIFEST.length) return;
+    const valid = new Set(liveGames().map(g => g.id));
+    const cleanFavs = [...favs].filter(id => valid.has(id));
+    if (cleanFavs.length !== favs.size) {
+      favs = new Set(cleanFavs);
+      store.set('favs', cleanFavs);
+    }
+    const cleanRecent = recent.filter(id => valid.has(id));
+    if (cleanRecent.length !== recent.length) {
+      recent = cleanRecent;
+      store.set('recent', cleanRecent);
+    }
+  }
+
   function syncBadges() {
-    const n = favs.size;
-    $('#saved-count').textContent = n;
-    $('#top-saved-count').textContent = n;
+    const n = MANIFEST.length ? validFavIds().length : 0;
+    const sideBadge = $('#saved-count');
+    if (sideBadge) sideBadge.textContent = n;
+    const topBadge = $('#top-saved-count');
+    if (topBadge) {
+      topBadge.textContent = n;
+      topBadge.hidden = n === 0;
+    }
     const dockBadge = $('#dock-saved-count');
     if (dockBadge) {
       dockBadge.textContent = n;
@@ -281,10 +307,10 @@
       <div class="section-head">
         <div class="head-left">
           <h2>${esc(titleMap[state.view] || 'Games')}</h2>
-          ${state.view === 'saved' ? `<span class="count-pill" id="saved-count-pill">${favs.size} ${favs.size === 1 ? 'game' : 'games'}</span>` : ''}
+          ${state.view === 'saved' ? `<span class="count-pill" id="saved-count-pill">${MANIFEST.length ? validFavIds().length : 0} ${(MANIFEST.length ? validFavIds().length : 0) === 1 ? 'game' : 'games'}</span>` : ''}
         </div>
         <div class="filters">
-          ${state.view === 'saved' ? `<button class="btn-secondary btn-compact" id="clear-saved-btn" type="button" ${favs.size === 0 ? 'hidden' : ''}>Clear All</button>` : ''}
+          ${state.view === 'saved' ? `<button class="btn-secondary btn-compact" id="clear-saved-btn" type="button" ${(MANIFEST.length ? validFavIds().length : 0) === 0 ? 'hidden' : ''}>Clear All</button>` : ''}
           <select id="f-sort" aria-label="Sort games">
             <option value="featured">Featured</option>
             <option value="plays">Most Played</option>
@@ -755,13 +781,18 @@
   applyTheme(store.get('theme', 'dark'));
   themeBtn.addEventListener('click', () => applyTheme(rootEl.dataset.theme === 'dark' ? 'light' : 'dark'));
 
-  addEventListener('storage', e => {
-    if (e.key !== 'cg:favs') return;
+  function syncFromStorage() {
     favs = new Set(store.get('favs', []));
+    pruneSavedState();
     syncBadges();
     allEntries().forEach(g => syncFavButtons(g.id));
     if (state.view === 'saved' && $('#grid')) paintCatalog();
+  }
+
+  addEventListener('storage', e => {
+    if (e.key === 'cg:favs') syncFromStorage();
   });
+  addEventListener('focus', syncFromStorage);
 
   /* ---------- Router & Boot ---------- */
   function route() {
@@ -800,6 +831,8 @@
       const entries = await res.json();
       if (!Array.isArray(entries)) return;
       MANIFEST = entries;
+      pruneSavedState();
+      syncBadges();
       route();
     } catch {}
   })();
