@@ -1,407 +1,303 @@
 [
-    {
-        "id":  "bull-ride",
-        "title":  "Bull Ride",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "featured":  true,
-        "hot":  true,
-        "cats":  [
-                     "Action",
-                     "Arcade",
-                     "Sports"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "rodeo",
-                     "balance",
-                     "survival"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "touch",
-        "src":  "games/bull-ride/index.html",
-        "desc":  "Hold your grip on a bucking rodeo bull, follow the balance ring recovery arrow, and ride the high-buck multiplier surge.",
-        "controlsDesktop":  "WASD or Arrow keys to lean and steer against the bull; R to ride again.",
-        "controlsMobile":  "Drag the on-screen joystick dial to lean and keep the puck inside the balance ring.",
-        "rating":  97,
-        "plays":  500,
-        "added":  "2026-12-08",
-        "hue":  [
-                    18,
-                    352
-                ],
-        "thumb":  "games/bull-ride/thumb.svg",
-        "size":  "lg"
-    },
-    {
-        "id":  "drop-stack",
-        "title":  "Drop Stack",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "hot":  true,
-        "cats":  [
-                     "Puzzle",
-                     "Arcade"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "tetris",
-                     "blocks",
-                     "sprint"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "touch",
-        "src":  "games/drop-stack/index.html",
-        "desc":  "90-second neon block-stacking arcade sprint with Noob, Neutral, and Pro modes, piece hold, and combo chains.",
-        "controlsDesktop":  "Arrow keys or A/D to move, W/X/Z/Q to rotate, Space to hard drop, C/Shift to hold.",
-        "controlsMobile":  "Use the touch buttons beneath the board to move, rotate, drop, and tap Hold to swap.",
-        "rating":  96,
-        "plays":  450,
-        "added":  "2026-12-08",
-        "hue":  [
-                    194,
-                    242
-                ],
-        "thumb":  "games/drop-stack/thumb.svg",
-        "size":  "sm"
-    },
-    {
-        "id":  "crash",
-        "title":  "Crash 2.0",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "hot":  true,
-        "cats":  [
-                     "Arcade",
-                     "Strategy"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "cyberpunk",
-                     "multiplier",
-                     "warp"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/crash/index.html",
-        "desc":  "Cyberpunk warp starship flight Ã¢â‚¬â€ watch the multiplier climb exponentially and cash out before the core overloads.",
-        "controlsDesktop":  "Click to set your stake, launch, and cash out before meltdown.",
-        "controlsMobile":  "Tap to launch and cash out before the warp engine overloads.",
-        "rating":  95,
-        "plays":  440,
-        "added":  "2026-12-08",
-        "hue":  [
-                    188,
-                    316
-                ],
-        "thumb":  "games/crash/thumb.svg",
-        "size":  "sm"
-    },
-    {
-        "id":  "bubble-pop",
-        "title":  "Bubble Pop: Cyber Orbs",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "hot":  true,
-        "cats":  [
-                     "Puzzle",
-                     "Arcade",
-                     "Shooter"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "bubble",
-                     "shooter",
-                     "match-3"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "portrait",
-        "input":  "touch",
-        "src":  "games/bubble-pop/index.html",
-        "desc":  "Skill-based neon bubble shooter on a 10x10 hex grid Ã¢â‚¬â€ aim bank shots, pop match-3 clusters, and drop floating orbs.",
-        "controlsDesktop":  "Click and drag to aim, release to fire; click the NEXT chamber to swap orbs.",
-        "controlsMobile":  "Drag to aim, release to fire, and tap the NEXT chamber to swap orbs.",
-        "rating":  95,
-        "plays":  420,
-        "added":  "2026-12-08",
-        "hue":  [
-                    190,
-                    298
-                ],
-        "thumb":  "games/bubble-pop/thumb.svg",
-        "size":  "wide"
-    },
-    {
-        "id":  "bottle-flip",
-        "title":  "Bottle Flip",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Arcade",
-                     "Casual"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "cyberpunk",
-                     "one-tap",
-                     "streak"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "portrait",
-        "input":  "one-tap",
-        "src":  "games/bottle-flip/index.html",
-        "desc":  "Cyberpunk one-tap bottle flipping Ã¢â‚¬â€ nail consecutive upright landings to unlock synthwave overclock streaks.",
-        "controlsDesktop":  "Click or press Space to flip the bottle and build your landing streak.",
-        "controlsMobile":  "Tap anywhere on the stage to flip the bottle.",
-        "rating":  94,
-        "plays":  400,
-        "added":  "2026-12-08",
-        "hue":  [
-                    168,
-                    326
-                ],
-        "thumb":  "games/bottle-flip/thumb.svg",
-        "size":  "sm"
-    },
-    {
-        "id":  "minegrid",
-        "title":  "MineGrid",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Puzzle",
-                     "Strategy"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "mines",
-                     "grid",
-                     "gems"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/minegrid/index.html",
-        "desc":  "Choose 1 to 24 mines, uncover gem tiles to grow your reward multiplier, and bank before hitting a mine.",
-        "controlsDesktop":  "Click tiles to uncover gems and click Finish Game to bank your coins.",
-        "controlsMobile":  "Tap tiles to reveal gems and tap Finish Game to bank your reward.",
-        "rating":  94,
-        "plays":  390,
-        "added":  "2026-12-08",
-        "hue":  [
-                    164,
-                    248
-                ],
-        "thumb":  "games/minegrid/thumb.svg",
-        "size":  "sm"
-    },
-    {
-        "id":  "fishing-game",
-        "title":  "Little Depths",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Casual",
-                     "Sports",
-                     "Arcade"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "fishing",
-                     "collection",
-                     "relaxing"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/fishing-game/index.html",
-        "desc":  "Cast your line into tranquil waters, reel in diverse species, and build out your angler collection and gear.",
-        "controlsDesktop":  "Click and interact with the HUD to cast, reel in catches, and manage your collection.",
-        "controlsMobile":  "Tap to cast your line, reel in fish, and open your collection.",
-        "rating":  94,
-        "plays":  370,
-        "added":  "2026-12-08",
-        "hue":  [
-                    202,
-                    174
-                ],
-        "thumb":  "games/fishing-game/thumb.svg",
-        "size":  "lg"
-    },
-    {
-        "id":  "ball-sort-up",
-        "title":  "Ball Sort Up",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Puzzle",
-                     "Casual"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "sort",
-                     "neon",
-                     "brain"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/ball-sort-up/index.html",
-        "desc":  "Deluxe neon color-sorting puzzle with procedural synthwave audio, hint detection, and progressive multi-color levels.",
-        "controlsDesktop":  "Click a tube to pick up the top tech ball, then click another tube to drop it.",
-        "controlsMobile":  "Tap a tube to select the top ball, then tap a matching or empty tube.",
-        "rating":  93,
-        "plays":  350,
-        "added":  "2026-12-08",
-        "hue":  [
-                    268,
-                    198
-                ],
-        "thumb":  "games/ball-sort-up/thumb.svg",
-        "size":  "wide"
-    },
-    {
-        "id":  "flappy-bird",
-        "title":  "Flap Dash",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Arcade",
-                     "Runner"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "flappy",
-                     "endless",
-                     "one-tap"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/flappy-bird/index.html",
-        "desc":  "Fast-paced 60-second flapping sprint through shifting pipe gaps with escalating speed every 10 points.",
-        "controlsDesktop":  "Press Space or click anywhere to flap through the pipes.",
-        "controlsMobile":  "Tap the screen to flap and stay airborne.",
-        "rating":  93,
-        "plays":  330,
-        "added":  "2026-12-08",
-        "hue":  [
-                    196,
-                    146
-                ],
-        "thumb":  "games/flappy-bird/thumb.svg",
-        "size":  "wide"
-    },
-    {
-        "id":  "coin-flip",
-        "title":  "Neo-Flip: Coin Arcade",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Arcade",
-                     "Casual"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "coin",
-                     "cyberpunk",
-                     "arcade"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/coin-flip/index.html",
-        "desc":  "Cyberpunk 2D virtual coin arcade with a 120-BPM synthwave soundtrack Ã¢â‚¬â€ call Heads or Tails and double your virtual credits.",
-        "controlsDesktop":  "Click Heads or Tails, set your virtual wager, and hit Flip.",
-        "controlsMobile":  "Tap Heads or Tails, adjust your wager, and tap Flip.",
-        "rating":  92,
-        "plays":  310,
-        "added":  "2026-12-08",
-        "hue":  [
-                    42,
-                    218
-                ],
-        "thumb":  "games/coin-flip/thumb.svg",
-        "size":  "sm"
-    },
-    {
-        "id":  "dice",
-        "title":  "Cyber Dice",
-        "engine":  "unity-webgl",
-        "status":  "live",
-        "cats":  [
-                     "Arcade",
-                     "Strategy",
-                     "Casual"
-                 ],
-        "tags":  [
-                     "unity",
-                     "webgl",
-                     "dice",
-                     "probability",
-                     "arcade"
-                 ],
-        "devices":  [
-                        "desktop",
-                        "mobile"
-                    ],
-        "orientation":  "landscape",
-        "input":  "one-tap",
-        "src":  "games/dice/index.html",
-        "desc":  "Dial in your target odds slider, roll the virtual dice against the clock, and track your streaks and multipliers.",
-        "controlsDesktop":  "Use the mouse to adjust the odds slider, set your stake, and roll.",
-        "controlsMobile":  "Drag the odds slider and tap Roll to test your luck.",
-        "rating":  92,
-        "plays":  290,
-        "added":  "2026-12-08",
-        "hue":  [
-                    248,
-                    332
-                ],
-        "thumb":  "games/dice/thumb.svg",
-        "size":  "sm"
-    }
+  {
+    "id": "fruit-ninja",
+    "title": "Fruit Ninja",
+    "engine": "unity-webgl",
+    "status": "live",
+    "featured": true,
+    "hot": true,
+    "size": "lg",
+    "cats": ["Arcade", "Action"],
+    "tags": ["unity", "webgl", "slice", "fruit", "dojo", "juice"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "swipe",
+    "src": "games/fruit-ninja/index.html",
+    "thumb": "games/fruit-ninja/thumb.svg",
+    "desc": "Slice flying fruit with your blade in Classic, Arcade, and Zen modes — chain multi-fruit combos and avoid bombs.",
+    "controlsDesktop": "Hold left mouse button and swipe across fruit; Esc or P to pause.",
+    "controlsMobile": "Drag your finger across the screen to slice fruit (best in landscape).",
+    "rating": 98,
+    "plays": 600,
+    "added": "2026-12-09",
+    "hue": [142, 42]
+  },
+  {
+    "id": "bull-ride",
+    "title": "Bull Ride",
+    "engine": "unity-webgl",
+    "status": "live",
+    "hot": true,
+    "size": "sm",
+    "cats": ["Action", "Arcade", "Sports"],
+    "tags": ["unity", "webgl", "rodeo", "balance", "survival"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "touch",
+    "src": "games/bull-ride/index.html",
+    "thumb": "games/bull-ride/thumb.svg",
+    "desc": "Hold your grip on a bucking rodeo bull, follow the balance ring recovery arrow, and ride the high-buck multiplier surge.",
+    "controlsDesktop": "WASD or Arrow keys to lean and steer against the bull; R to ride again.",
+    "controlsMobile": "Drag the on-screen joystick dial to lean and keep the puck inside the balance ring.",
+    "rating": 97,
+    "plays": 540,
+    "added": "2026-12-08",
+    "hue": [18, 352]
+  },
+  {
+    "id": "drop-stack",
+    "title": "Drop Stack",
+    "engine": "unity-webgl",
+    "status": "live",
+    "hot": true,
+    "size": "sm",
+    "cats": ["Puzzle", "Arcade"],
+    "tags": ["unity", "webgl", "tetris", "blocks", "sprint"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "touch",
+    "src": "games/drop-stack/index.html",
+    "thumb": "games/drop-stack/thumb.svg",
+    "desc": "90-second neon block-stacking arcade sprint with Noob, Neutral, and Pro modes, piece hold, and combo chains.",
+    "controlsDesktop": "Arrow keys or A/D to move, W/X/Z/Q to rotate, Space to hard drop, C/Shift to hold.",
+    "controlsMobile": "Use the touch buttons beneath the board to move, rotate, drop, and tap Hold to swap.",
+    "rating": 96,
+    "plays": 520,
+    "added": "2026-12-08",
+    "hue": [194, 242]
+  },
+  {
+    "id": "geometry-dash",
+    "title": "Geometry Dash",
+    "engine": "unity-webgl",
+    "status": "live",
+    "hot": true,
+    "size": "wide",
+    "cats": ["Runner", "Arcade", "Action"],
+    "tags": ["unity", "webgl", "dash", "rhythm", "neon", "jump"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/geometry-dash/index.html",
+    "thumb": "games/geometry-dash/thumb.svg",
+    "desc": "One-button neon auto-runner — leap over spikes across seeded 30-second runs and collect gems to build your multiplier.",
+    "controlsDesktop": "Press Space, Up Arrow, or click to jump over hazards.",
+    "controlsMobile": "Tap anywhere on the screen to jump.",
+    "rating": 96,
+    "plays": 500,
+    "added": "2026-12-09",
+    "hue": [214, 286]
+  },
+  {
+    "id": "crash",
+    "title": "Crash 2.0",
+    "engine": "unity-webgl",
+    "status": "live",
+    "hot": true,
+    "size": "sm",
+    "cats": ["Arcade", "Strategy"],
+    "tags": ["unity", "webgl", "cyberpunk", "multiplier", "warp"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/crash/index.html",
+    "thumb": "games/crash/thumb.svg",
+    "desc": "Cyberpunk warp starship flight — watch the multiplier climb exponentially and cash out before the core overloads.",
+    "controlsDesktop": "Click to set your stake, launch, and cash out before meltdown.",
+    "controlsMobile": "Tap to launch and cash out before the warp engine overloads.",
+    "rating": 95,
+    "plays": 470,
+    "added": "2026-12-08",
+    "hue": [188, 316]
+  },
+  {
+    "id": "hi-lo",
+    "title": "Hi / Lo",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "sm",
+    "cats": ["Strategy", "Casual", "Arcade"],
+    "tags": ["unity", "webgl", "cards", "streak", "higher-lower"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/hi-lo/index.html",
+    "thumb": "games/hi-lo/thumb.svg",
+    "desc": "Predict whether the next card is Higher or Lower, build a multiplier streak across a fair shuffled deck, and cash out anytime.",
+    "controlsDesktop": "Up/W for Higher, Down/S for Lower, Space to cash out (or click buttons).",
+    "controlsMobile": "Tap Higher or Lower to predict the next card, and tap Cash Out to bank.",
+    "rating": 94,
+    "plays": 450,
+    "added": "2026-12-09",
+    "hue": [166, 198]
+  },
+  {
+    "id": "fishing-game",
+    "title": "Little Depths",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "lg",
+    "cats": ["Casual", "Sports", "Arcade"],
+    "tags": ["unity", "webgl", "fishing", "collection", "relaxing"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/fishing-game/index.html",
+    "thumb": "games/fishing-game/thumb.svg",
+    "desc": "Cast your line into tranquil waters, reel in diverse species, and build out your angler collection and gear.",
+    "controlsDesktop": "Click and interact with the HUD to cast, reel in catches, and manage your collection.",
+    "controlsMobile": "Tap to cast your line, reel in fish, and open your collection.",
+    "rating": 94,
+    "plays": 430,
+    "added": "2026-12-08",
+    "hue": [202, 174]
+  },
+  {
+    "id": "bubble-pop",
+    "title": "Bubble Pop: Cyber Orbs",
+    "engine": "unity-webgl",
+    "status": "live",
+    "hot": true,
+    "size": "wide",
+    "cats": ["Puzzle", "Arcade", "Shooter"],
+    "tags": ["unity", "webgl", "bubble", "shooter", "match-3"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "portrait",
+    "input": "touch",
+    "src": "games/bubble-pop/index.html",
+    "thumb": "games/bubble-pop/thumb.svg",
+    "desc": "Skill-based neon bubble shooter on a 10x10 hex grid — aim bank shots, pop match-3 clusters, and drop floating orbs.",
+    "controlsDesktop": "Click and drag to aim, release to fire; click the NEXT chamber to swap orbs.",
+    "controlsMobile": "Drag to aim, release to fire, and tap the NEXT chamber to swap orbs.",
+    "rating": 95,
+    "plays": 410,
+    "added": "2026-12-08",
+    "hue": [190, 298]
+  },
+  {
+    "id": "ball-sort-up",
+    "title": "Ball Sort Up",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "wide",
+    "cats": ["Puzzle", "Casual"],
+    "tags": ["unity", "webgl", "sort", "neon", "brain"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/ball-sort-up/index.html",
+    "thumb": "games/ball-sort-up/thumb.svg",
+    "desc": "Deluxe neon color-sorting puzzle with procedural synthwave audio, hint detection, and progressive multi-color levels.",
+    "controlsDesktop": "Click a tube to pick up the top tech ball, then click another tube to drop it.",
+    "controlsMobile": "Tap a tube to select the top ball, then tap a matching or empty tube.",
+    "rating": 93,
+    "plays": 390,
+    "added": "2026-12-08",
+    "hue": [268, 198]
+  },
+  {
+    "id": "bottle-flip",
+    "title": "Bottle Flip",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "sm",
+    "cats": ["Arcade", "Casual"],
+    "tags": ["unity", "webgl", "cyberpunk", "one-tap", "streak"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "portrait",
+    "input": "one-tap",
+    "src": "games/bottle-flip/index.html",
+    "thumb": "games/bottle-flip/thumb.svg",
+    "desc": "Cyberpunk one-tap bottle flipping — nail consecutive upright landings to unlock synthwave overclock streaks.",
+    "controlsDesktop": "Click or press Space to flip the bottle and build your landing streak.",
+    "controlsMobile": "Tap anywhere on the stage to flip the bottle.",
+    "rating": 94,
+    "plays": 370,
+    "added": "2026-12-08",
+    "hue": [168, 326]
+  },
+  {
+    "id": "minegrid",
+    "title": "MineGrid",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "sm",
+    "cats": ["Puzzle", "Strategy"],
+    "tags": ["unity", "webgl", "mines", "grid", "gems"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/minegrid/index.html",
+    "thumb": "games/minegrid/thumb.svg",
+    "desc": "Choose 1 to 24 mines, uncover gem tiles to grow your reward multiplier, and bank before hitting a mine.",
+    "controlsDesktop": "Click tiles to uncover gems and click Finish Game to bank your coins.",
+    "controlsMobile": "Tap tiles to reveal gems and tap Finish Game to bank your reward.",
+    "rating": 94,
+    "plays": 350,
+    "added": "2026-12-08",
+    "hue": [164, 248]
+  },
+  {
+    "id": "flappy-bird",
+    "title": "Flap Dash",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "wide",
+    "cats": ["Arcade", "Runner"],
+    "tags": ["unity", "webgl", "flappy", "endless", "one-tap"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/flappy-bird/index.html",
+    "thumb": "games/flappy-bird/thumb.svg",
+    "desc": "Fast-paced 60-second flapping sprint through shifting pipe gaps with escalating speed every 10 points.",
+    "controlsDesktop": "Press Space or click anywhere to flap through the pipes.",
+    "controlsMobile": "Tap the screen to flap and stay airborne.",
+    "rating": 93,
+    "plays": 330,
+    "added": "2026-12-08",
+    "hue": [196, 146]
+  },
+  {
+    "id": "coin-flip",
+    "title": "Neo-Flip: Coin Arcade",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "sm",
+    "cats": ["Arcade", "Casual"],
+    "tags": ["unity", "webgl", "coin", "cyberpunk", "arcade"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/coin-flip/index.html",
+    "thumb": "games/coin-flip/thumb.svg",
+    "desc": "Cyberpunk 2D virtual coin arcade with a 120-BPM synthwave soundtrack — call Heads or Tails and double your virtual credits.",
+    "controlsDesktop": "Click Heads or Tails, set your virtual wager, and hit Flip.",
+    "controlsMobile": "Tap Heads or Tails, adjust your wager, and tap Flip.",
+    "rating": 92,
+    "plays": 310,
+    "added": "2026-12-08",
+    "hue": [42, 218]
+  },
+  {
+    "id": "dice",
+    "title": "Cyber Dice",
+    "engine": "unity-webgl",
+    "status": "live",
+    "size": "sm",
+    "cats": ["Arcade", "Strategy", "Casual"],
+    "tags": ["unity", "webgl", "dice", "probability", "arcade"],
+    "devices": ["desktop", "mobile"],
+    "orientation": "landscape",
+    "input": "one-tap",
+    "src": "games/dice/index.html",
+    "thumb": "games/dice/thumb.svg",
+    "desc": "Dial in your target odds slider, roll the virtual dice against the clock, and track your streaks and multipliers.",
+    "controlsDesktop": "Use the mouse to adjust the odds slider, set your stake, and roll.",
+    "controlsMobile": "Drag the odds slider and tap Roll to test your luck.",
+    "rating": 92,
+    "plays": 290,
+    "added": "2026-12-08",
+    "hue": [248, 332]
+  }
 ]
