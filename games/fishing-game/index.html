@@ -1,224 +1,62 @@
-<!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Little Depths</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  <script src="TemplateData/profiler.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>Little Depths</title>
   <style>
-    html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #1F1F20; }
-    #unity-container, #unity-container.unity-desktop, #unity-container.unity-mobile {
-      position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important;
-      width: 100% !important; height: 100% !important; transform: none !important;
-    }
-    #unity-fullscreen-container { width: 100% !important; height: 100% !important; }
-    #unity-canvas { width: 100% !important; height: 100% !important; display: block; }
-    #unity-footer { display: none !important; }
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050c17;color:#eef6ff;font-family:system-ui,-apple-system,sans-serif}
+    #unity-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;background:#050c17}
+    #cg-load{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#0d2240,#050c17 75%);transition:opacity .3s ease}
+    #cg-load.done{opacity:0;pointer-events:none}
+    #cg-title{font-size:clamp(20px,4vw,28px);font-weight:800;letter-spacing:-.02em}
+    #cg-track{width:min(280px,74vw);height:8px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+    #cg-bar{width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#38d9ff,#3ef0bd);transition:width .16s ease-out}
+    #cg-pct{font-size:12px;font-weight:700;letter-spacing:.1em;color:#8bb4d6}
+    #cg-err{max-width:min(420px,86vw);padding:12px 16px;border-radius:12px;background:rgba(225,29,72,.2);border:1px solid rgba(244,63,94,.5);color:#fecdd3;font-size:13px;text-align:center}
   </style>
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-        <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Little Depths</div>
-      </div>
-    </div>
-    <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
-
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
-
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Build.loader.js";
-      var config = {
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="0"></canvas>
+  <div id="cg-load" role="status" aria-live="polite">
+    <div id="cg-title">Little Depths</div>
+    <div id="cg-track"><div id="cg-bar"></div></div>
+    <div id="cg-pct">LOADING 0%</div>
+    <div id="cg-err" hidden></div>
+  </div>
+  <script src="../../js/cg-loader.js"></script>
+  <script src="Build/Build.loader.js"></script>
+  <script>
+    (function(){
+      var canvas = document.getElementById('unity-canvas');
+      var load = document.getElementById('cg-load');
+      var bar = document.getElementById('cg-bar');
+      var pct = document.getElementById('cg-pct');
+      var err = document.getElementById('cg-err');
+      canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      canvas.addEventListener('pointerdown', function(){ try{ canvas.focus(); }catch{} });
+      var manifest = {"framework": {"urls": ["Build/Build.framework.js.cgz"], "size": 155878, "hash": "53764f0121"}, "data": {"urls": ["Build/Build.data.cgz.part0", "Build/Build.data.cgz.part1"], "size": 84491310, "hash": "774fd77bb5"}, "wasm": {"urls": ["Build/Build.wasm.cgz"], "size": 13269720, "hash": "25cd13f219"}};
+      ContraWebGL.launch(canvas, {
         arguments: [],
-        dataUrl: buildUrl + "/Build.data",
-        frameworkUrl: buildUrl + "/Build.framework.js",
-        codeUrl: buildUrl + "/Build.wasm",
-        streamingAssetsUrl: "StreamingAssets",
-
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
-
+        streamingAssetsUrl: 'StreamingAssets',
         companyName: "Quiet Lake Studio",
         productName: "Little Depths",
         productVersion: "1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
-
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Responsive container sizing for embedded and fullscreen play:
-        fullscreenContainer.style.width = "100%";
-        fullscreenContainer.style.height = "100%";
-      }
-
-      const loadingContainer = document.querySelector("#unity-loading-container");
-      const progressBarFull = document.querySelector("#unity-progress-bar-full");
-      loadingContainer.style.display = "block";
-
-      const DATA_PARTS = [
-        buildUrl + "/Build.data.part0",
-        buildUrl + "/Build.data.part1",
-        buildUrl + "/Build.data.part2"
-      ];
-      const DATA_TOTAL_BYTES = 105025735;
-
-      async function loadSplitData(partUrls, totalBytes, onDownloadProgress) {
-        const loadedPerPart = new Array(partUrls.length).fill(0);
-        const partBlobs = await Promise.all(partUrls.map(async (url, idx) => {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("Failed to load " + url + " (HTTP " + res.status + ")");
-          if (!res.body || !res.body.getReader) {
-            const buf = await res.arrayBuffer();
-            loadedPerPart[idx] = buf.byteLength;
-            onDownloadProgress(Math.min(1, loadedPerPart.reduce((a, b) => a + b, 0) / totalBytes));
-            return new Blob([buf]);
-          }
-          const reader = res.body.getReader();
-          const chunks = [];
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            loadedPerPart[idx] += value.byteLength;
-            onDownloadProgress(Math.min(1, loadedPerPart.reduce((a, b) => a + b, 0) / totalBytes));
-          }
-          return new Blob(chunks);
-        }));
-        return URL.createObjectURL(new Blob(partBlobs, { type: "application/octet-stream" }));
-      }
-
-      const loaderReady = new Promise((resolve, reject) => {
-        var script = document.createElement("script");
-        script.src = loaderUrl;
-        script.onload = () => resolve(script);
-        script.onerror = () => reject(new Error("Failed to load " + loaderUrl));
-        document.body.appendChild(script);
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      }, function(p){
+        var v = Math.round(p * 100);
+        bar.style.width = v + '%';
+        pct.textContent = p >= 0.85 ? 'STARTING...' : ('LOADING ' + v + '%');
+      }, manifest).then(function(){
+        load.classList.add('done');
+        setTimeout(function(){ if (load.parentNode) load.parentNode.removeChild(load); }, 350);
+        try{ canvas.focus(); }catch{}
+      }).catch(function(msg){
+        err.textContent = 'Could not start game: ' + msg;
+        err.hidden = false;
       });
-
-      Promise.all([
-        loaderReady,
-        loadSplitData(DATA_PARTS, DATA_TOTAL_BYTES, (ratio) => {
-          progressBarFull.style.width = (50 * ratio) + "%";
-        })
-      ]).then(([script, dataBlobUrl]) => {
-        config.dataUrl = dataBlobUrl;
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = (50 + 50 * progress) + "%";
-          } else {
-            loadingContainer.style.display = "none";
-          }
-        }).then((unityInstance) => {
-          URL.revokeObjectURL(dataBlobUrl);
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-                var profile = unityProfiler.createButton(unityInstance);
-                profile.style.marginLeft = '5px';
-                document.querySelector("#unity-build-title").appendChild(profile);
-
-                var quit = document.createElement("button");
-                quit.style = "margin-left: 5px; background-color: lightgray; border: none; padding: 5px; cursor: pointer";
-                quit.innerHTML = "Unload";
-                document.querySelector("#unity-build-title").appendChild(quit);
-                quit.onclick = () => {
-                  unityInstance.Quit().then(() => {
-                    unityProfiler.shutDown();
-                    document.querySelector("#unity-container").remove();
-                    canvas = null;
-                    fullscreenContainer = null;
-                    script.remove();
-                    script = null;
-                  });
-                };
-              }).catch((message) => {
-                unityShowBanner("Failed to initialize game: " + message, "error");
-              });
-      }).catch((err) => {
-        unityShowBanner(String(err), "error");
-      });
-
-    </script>
-  </body>
+    })();
+  </script>
+</body>
 </html>

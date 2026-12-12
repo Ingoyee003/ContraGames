@@ -45,6 +45,8 @@
     @media(orientation:portrait){.game{visibility:hidden;width:100%;height:100%;aspect-ratio:auto}#rotate{display:grid}}
     @media(prefers-reduced-motion:reduce){#loader,#progress{transition:none}}
   </style>
+  <script src="../../js/cg-loader.js"></script>
+  <script>window.__CG_MANIFEST={"framework": {"urls": ["Build/f736ee082c9b207da06d96179b90a2b1.framework.js.cgz"], "size": 156527, "hash": "5b39a5686a"}, "data": {"urls": ["Build/ab57981293637cc8104c5bbddbf4011f.data.cgz"], "size": 16658219, "hash": "b6cbcf575b"}, "wasm": {"urls": ["Build/8fbdd74c8dda5c8ae2ccb01424b1bc5d.wasm.cgz"], "size": 11831182, "hash": "a1ad89881b"}};</script>
 </head>
 <body>
   <div id="display">
@@ -129,7 +131,7 @@
     const script=document.createElement('script');
     script.src='Build/93da46dfd11cde25a2cdfb40b078f1a2.loader.js';
     script.onerror=()=>fail('The game download was interrupted. Please check your connection and try again.');
-    script.onload=()=>createUnityInstance(canvas,{
+    script.onload=()=>ContraWebGL.launch(canvas,{
       dataUrl:'Build/ab57981293637cc8104c5bbddbf4011f.data',
       frameworkUrl:'Build/f736ee082c9b207da06d96179b90a2b1.framework.js',
       codeUrl:'Build/8fbdd74c8dda5c8ae2ccb01424b1bc5d.wasm',
@@ -138,7 +140,7 @@
       devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5),
       autoSyncPersistentDataPath:true,
       showBanner:(message,type)=>{if(type==='error')fail(message);else console.warn(message);}
-    },progress).then(instance=>{game=instance;focusPlayfield();progress(1);loader.classList.add('ready');setTimeout(()=>loader.remove(),400);}).catch(error=>{console.error(error);fail('Your browser could not start the game. Try a current Chrome, Edge, Firefox, or Safari browser with hardware acceleration enabled.');});
+    },progress,window.__CG_MANIFEST).then(instance=>{game=instance;focusPlayfield();progress(1);loader.classList.add('ready');setTimeout(()=>loader.remove(),400);}).catch(error=>{console.error(error);fail('Your browser could not start the game. Try a current Chrome, Edge, Firefox, or Safari browser with hardware acceleration enabled.');});
     document.body.appendChild(script);
   </script>
 </body>
