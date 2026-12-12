@@ -28,23 +28,39 @@
   const AD_SLOTS = { banner: '', card: '' };
   const app = $('#app');
 
-  function adUnitMarkup({ kind = 'banner', format = 'auto', slot = '' } = {}) {
+  function adUnitMarkup({ kind = 'banner', format = 'auto', slot = '', label = '' } = {}) {
+    const isSide = kind === 'side-card';
+    const isCard = kind === 'card' || isSide;
     const slotAttr = slot ? ` data-ad-slot="${esc(slot)}"` : '';
-    const cls = kind === 'card' ? 'ad-shell ad-card' : 'ad-shell ad-banner';
+    const cls = isSide ? 'ad-shell ad-card ad-side' : isCard ? 'ad-shell ad-card' : 'ad-shell ad-banner';
+    const dim = label || (isSide ? 'Sidebar Card · Auto' : isCard ? '300×250 Display Card' : 'Responsive Ad Banner');
+    const title = isCard ? 'Ad Card Slot' : 'Ad Banner Slot';
+    const note = slot
+      ? `Slot #${esc(slot)} · Live ads load on contragames.online`
+      : 'AdSense Auto Ads active · Paste optional manual slot ID in AD_SLOTS';
     return `
       <aside class="${cls}" aria-label="Advertisement">
-        <span class="ad-label">Advertisement</span>
-        <ins class="adsbygoogle"
-          style="display:block"
-          data-ad-client="${ADSENSE_CLIENT}"${slotAttr}
-          data-ad-format="${esc(format)}"
-          data-full-width-responsive="true"></ins>
+        <div class="ad-head">
+          <span class="ad-label">Advertisement</span>
+          <span class="ad-dim">${esc(dim)}</span>
+        </div>
+        <div class="ad-stage">
+          <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="${ADSENSE_CLIENT}"${slotAttr}
+            data-ad-format="${esc(format)}"
+            data-full-width-responsive="true"></ins>
+          <div class="ad-placeholder" aria-hidden="true">
+            <strong>${title}</strong>
+            <span>${note}</span>
+          </div>
+        </div>
       </aside>`;
   }
 
-  function initAds(root = app) {
+  function initAds(root = document) {
     root.querySelectorAll('ins.adsbygoogle').forEach(ins => {
-      if (ins.dataset.cgInit) return;
+      if (ins.dataset.cgInit || !ins.dataset.adSlot) return;
       ins.dataset.cgInit = '1';
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
     });
@@ -327,6 +343,8 @@
       </section>` : ''}
 
       <nav class="rail" id="rail" aria-label="Categories"></nav>
+
+      ${adUnitMarkup({ kind: 'banner', format: 'horizontal', slot: AD_SLOTS.banner, label: 'Top Ad Banner · Responsive' })}
 
       <div class="section-head">
         <div class="head-left">
@@ -854,6 +872,12 @@
   addEventListener('resize', () => { clearTimeout(rTimer); rTimer = setTimeout(() => syncDevice(true), 120); });
   const ptrMQ = matchMedia('(pointer: coarse)');
   if (ptrMQ.addEventListener) ptrMQ.addEventListener('change', () => syncDevice(true));
+
+  const sideAd = $('#side-ad');
+  if (sideAd) {
+    sideAd.innerHTML = adUnitMarkup({ kind: 'side-card', format: 'rectangle', slot: AD_SLOTS.card, label: 'Sidebar Ad Card' });
+    initAds(sideAd);
+  }
 
   syncBadges();
   route();
