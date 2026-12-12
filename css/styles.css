@@ -876,6 +876,49 @@ button { cursor: pointer; }
 .mini-game-row strong { display: block; font-size: 13px; }
 .mini-game-row span { display: block; font-size: 11px; color: var(--muted); }
 
+/* ---------- Water-Glass AdSense Banner & Card Slots ---------- */
+.ad-band {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: stretch;
+}
+.ad-shell {
+  position: relative;
+  border-radius: 20px;
+  padding: 12px 14px 14px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-inset), 0 12px 28px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.ad-banner { min-height: 118px; margin-top: 14px; }
+.ad-band .ad-banner { margin-top: 0; min-height: 160px; }
+.ad-card { min-height: 220px; }
+.ad-label {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: 600 9.5px/1.3 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ad-shell ins.adsbygoogle { width: 100%; flex: 1; min-height: 76px; }
+.ad-card ins.adsbygoogle { min-height: 175px; }
+@media (max-width: 1020px) {
+  .ad-band { grid-template-columns: 1fr; }
+  .ad-band .ad-banner { min-height: 110px; }
+}
+
 /* ---------- Studio Page (Direct #studio Fallback) ---------- */
 .studio-page { display: grid; gap: 20px; }
 .studio-hero, .studio-step, .studio-card {

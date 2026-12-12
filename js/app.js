@@ -24,7 +24,31 @@
   ];
 
   const HEART_SVG = '<svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5Z"/></svg>';
+  const ADSENSE_CLIENT = 'ca-pub-5555588461149380';
+  const AD_SLOTS = { banner: '', card: '' };
   const app = $('#app');
+
+  function adUnitMarkup({ kind = 'banner', format = 'auto', slot = '' } = {}) {
+    const slotAttr = slot ? ` data-ad-slot="${esc(slot)}"` : '';
+    const cls = kind === 'card' ? 'ad-shell ad-card' : 'ad-shell ad-banner';
+    return `
+      <aside class="${cls}" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <ins class="adsbygoogle"
+          style="display:block"
+          data-ad-client="${ADSENSE_CLIENT}"${slotAttr}
+          data-ad-format="${esc(format)}"
+          data-full-width-responsive="true"></ins>
+      </aside>`;
+  }
+
+  function initAds(root = app) {
+    root.querySelectorAll('ins.adsbygoogle').forEach(ins => {
+      if (ins.dataset.cgInit) return;
+      ins.dataset.cgInit = '1';
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+    });
+  }
 
   let MANIFEST = [];
   let DRAFTS = store.get('drafts', []);
@@ -320,6 +344,11 @@
       </div>
 
       <div class="grid mosaic" id="grid"></div>
+
+      <section class="ad-band" aria-label="Sponsored">
+        ${adUnitMarkup({ kind: 'banner', format: 'horizontal', slot: AD_SLOTS.banner })}
+        ${adUnitMarkup({ kind: 'card', format: 'rectangle', slot: AD_SLOTS.card })}
+      </section>
     `;
 
     if (showRecent) {
@@ -356,6 +385,7 @@
     }
 
     paintCatalog();
+    initAds(app);
   }
 
   function paintCatalog() {
@@ -446,6 +476,8 @@
             <p>${esc(g.desc || 'Play instantly in your browser with zero downloads.')}</p>
             <div class="controls-line"><b>${CURRENT_DEVICE === 'mobile' ? 'Touch Controls:' : 'Web Controls:'}</b> ${esc(activeControls)}</div>
           </div>
+
+          ${adUnitMarkup({ kind: 'banner', format: 'horizontal', slot: AD_SLOTS.banner })}
         </section>
 
         <aside class="play-side">
@@ -462,6 +494,7 @@
                 </a>`).join('')}
             </div>
           </div>
+          ${adUnitMarkup({ kind: 'card', format: 'rectangle', slot: AD_SLOTS.card })}
         </aside>
       </div>
     `;
@@ -543,6 +576,7 @@
     });
 
     mountStage();
+    initAds(app);
   }
 
   /* ---------- Creator Studio Page (#studio) ---------- */
