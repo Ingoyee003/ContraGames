@@ -18,6 +18,8 @@
 @media(max-width:600px){#fullscreen{display:none}}
 #logo{max-width:80%}.track{max-width:78%}.tagline{padding:0 10px;text-align:center}#status{max-width:90%;text-align:center}#retry,#online{max-width:90%}
 </style>
+  <script src="../../js/cg-loader.js"></script>
+  <script>window.__CG_MANIFEST={"framework": {"urls": ["Build/0a2bc683fcd949698d5e1ee58d5c8613.framework.js.cgz"], "size": 156146, "hash": "85f5d49bc5"}, "data": {"urls": ["Build/5f9726d0c60709c1189ac5f15c6d160f.data.cgz"], "size": 4740969, "hash": "e876c01e37"}, "wasm": {"urls": ["Build/0b23514b22e6c34587415928d81db4cb.wasm.cgz"], "size": 13264081, "hash": "a41c04571a"}};</script>
 </head>
 <body>
 <div id="viewport"><main id="game">
@@ -37,7 +39,7 @@ else{
  const config={dataUrl:buildUrl+'/5f9726d0c60709c1189ac5f15c6d160f.data',frameworkUrl:buildUrl+'/0a2bc683fcd949698d5e1ee58d5c8613.framework.js',codeUrl:buildUrl+'/0b23514b22e6c34587415928d81db4cb.wasm',streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:'Drop Stack',productVersion:"1.1.1",matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5),showBanner:(message,type)=>{if(type==='error')fail(message);else console.warn(message);}};
  const script=document.createElement('script');script.src=buildUrl+'/d53b9485a1708bf55ad40a7c1a197a3d.loader.js';
  script.onerror=()=>fail('A game file could not be downloaded. Check your connection and reload.');
- script.onload=()=>createUnityInstance(canvas,config,p=>{document.getElementById('progress').style.width=(p*100)+'%';status.textContent=p>=.9?'PREPARING THE PLAYFIELD':('LOADING BLOCKS / '+Math.round(p*100)+'%');}).then(instance=>{finished=true;window.dropStack=instance;loading.style.opacity='0';setTimeout(()=>loading.style.display='none',280);canvas.focus();}).catch(error=>fail(String(error)));
+ script.onload=()=>ContraWebGL.launch(canvas,config,p=>{document.getElementById('progress').style.width=(p*100)+'%';status.textContent=p>=.9?'PREPARING THE PLAYFIELD':('LOADING BLOCKS / '+Math.round(p*100)+'%');},window.__CG_MANIFEST).then(instance=>{finished=true;window.dropStack=instance;loading.style.opacity='0';setTimeout(()=>loading.style.display='none',280);canvas.focus();}).catch(error=>fail(String(error)));
  document.body.appendChild(script);
  setTimeout(()=>{if(!finished&&document.getElementById('error').style.display!=='block'){status.textContent='FIRST LAUNCH CAN TAKE A MOMENT / COMPILING THE GAME';document.getElementById('retry').style.display='block';}},60000);
 }
