@@ -554,6 +554,7 @@ button { cursor: pointer; }
   object-fit: cover;
   transition: transform .48s cubic-bezier(.2,.8,.2,1), filter .3s;
 }
+.grid.mosaic .card--wide .cover img { object-position: center 22%; }
 .card:hover .cover img { transform: scale(1.055); filter: saturate(1.08) contrast(1.03); }
 .cover .init {
   position: relative;
