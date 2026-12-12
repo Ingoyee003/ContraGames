@@ -115,6 +115,8 @@
     }
     #warning div { background: rgba(255, 0, 127, 0.94); padding: 10px 14px; text-align: center; }
   </style>
+  <script src="../../js/cg-loader.js"></script>
+  <script>window.__CG_MANIFEST={"framework": {"urls": ["Build/Build.framework.js.cgz"], "size": 156276, "hash": "8607a786b5"}, "data": {"urls": ["Build/Build.data.cgz"], "size": 1710850, "hash": "6fc465bb1f"}, "wasm": {"urls": ["Build/Build.wasm.cgz"], "size": 7839052, "hash": "51434bec5d"}};</script>
 </head>
 <body>
   <div id="stage">
@@ -175,11 +177,11 @@
     var script = document.createElement("script");
     script.src = loaderUrl;
     script.onload = function () {
-      createUnityInstance(canvas, config, function (progress) {
+      ContraWebGL.launch(canvas, config, function (progress) {
         barFill.style.width = Math.round(progress * 100) + "%";
         if (progress > 0.45) hint.textContent = "CHARGING CAPACITORS";
-        if (progress > 0.9) hint.textContent = "SYNCHRONIZING GYROS";
-      }).then(function (unityInstance) {
+        if (progress > 0.85) hint.textContent = "SYNCHRONIZING GYROS";
+      }, window.__CG_MANIFEST).then(function (unityInstance) {
         window.unityInstance = unityInstance;
         loader.classList.add("done");
         setTimeout(function () { loader.style.display = "none"; }, 500);

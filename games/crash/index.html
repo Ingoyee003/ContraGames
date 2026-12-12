@@ -67,6 +67,8 @@
     50% { transform: translateY(-4px) scale(1.02); opacity: 1 }
   }
 </style>
+  <script src="../../js/cg-loader.js"></script>
+  <script>window.__CG_MANIFEST={"framework": {"urls": ["Build/Build.framework.js.cgz"], "size": 155698, "hash": "368b82b166"}, "data": {"urls": ["Build/Build.data.cgz"], "size": 1039454, "hash": "f438c745b1"}, "wasm": {"urls": ["Build/Build.wasm.cgz"], "size": 7215396, "hash": "d0287b7785"}};</script>
 </head>
 <body>
 <div id="stage">
@@ -108,7 +110,7 @@
     var canvas = document.querySelector('#unity-canvas');
     if (typeof createUnityInstance !== 'function') { fail('Loader script missing.'); return; }
 
-    createUnityInstance(canvas, {
+    ContraWebGL.launch(canvas, {
       arguments: [],
       dataUrl: 'Build/Build.data',
       frameworkUrl: 'Build/Build.framework.js',
@@ -118,7 +120,7 @@
       productName: "Crash",
       productVersion: "1.0.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-    }, onProgress).then(function (instance) {
+    }, onProgress, window.__CG_MANIFEST).then(function (instance) {
       window.__unity = instance;
       onProgress(1);
       var loader = document.getElementById('loader');

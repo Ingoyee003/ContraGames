@@ -1,0 +1,30 @@
+# ContraGames — Hostinger / Apache MIME & Caching Configuration
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType application/javascript .js
+  AddType application/octet-stream .data
+  AddType application/octet-stream .unityweb
+  AddType image/svg+xml .svg
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Hashed Unity WebGL build artifacts can be cached aggressively
+  <FilesMatch "\.(unityweb|wasm|data)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Always serve fresh catalog & entry HTML
+  <FilesMatch "^(index\.html|games\.json|ads\.txt)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # Thumbnails and static UI assets
+  <FilesMatch "\.(svg|png|ico|css)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>

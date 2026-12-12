@@ -1,6 +1,18 @@
 {
   "headers": [
     {
+      "source": "/games/(.*)/Build/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/games.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
       "source": "/games/(.*)\\.wasm\\.gz",
       "headers": [
         { "key": "Content-Type", "value": "application/wasm" },

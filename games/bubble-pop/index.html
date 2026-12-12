@@ -150,7 +150,9 @@
         .hint { display: none; }
       }
     </style>
-  </head>
+    <script src="../../js/cg-loader.js"></script>
+  <script>window.__CG_MANIFEST={"framework": {"urls": ["Build/a4c1e9c382c072a9925c75538bb5e5b1.framework.js.cgz"], "size": 154208, "hash": "cd9e51e5ff"}, "data": {"urls": ["Build/2f16225818b5df83013ea38c46923e0e.data.cgz"], "size": 4551659, "hash": "e29e864c43"}, "wasm": {"urls": ["Build/44ef5573e4124c76789d4b68266dfce3.wasm.cgz"], "size": 6670123, "hash": "7e77392167"}};</script>
+</head>
   <body>
     <div id="unity-container">
       <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
@@ -216,11 +218,11 @@
         var script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = function () {
-          createUnityInstance(canvas, config, function (progress) {
+          ContraWebGL.launch(canvas, config, function (progress) {
             var pct = Math.round(progress * 100);
             progressBar.style.width = pct + "%";
             progressText.textContent = "BOOTING CORE " + pct + "%";
-          }).then(function (unityInstance) {
+          }, window.__CG_MANIFEST).then(function (unityInstance) {
             window.unityInstance = unityInstance;
             hideLoader();
           }).catch(function (message) {
