@@ -5,26 +5,43 @@
   AddType application/octet-stream .data
   AddType application/octet-stream .unityweb
   AddType image/svg+xml .svg
+  AddType image/webp .webp
   AddType application/manifest+json .webmanifest
 </IfModule>
+
+# Unity .cgz parts contain slices of an existing gzip stream.
+<FilesMatch "\.cgz(\.part[0-9]+)?$">
+  ForceType application/octet-stream
+  <IfModule mod_env.c>
+    SetEnv no-gzip 1
+    SetEnv no-brotli 1
+  </IfModule>
+</FilesMatch>
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
 </IfModule>
 
 <IfModule mod_headers.c>
-  # Hashed Unity WebGL build artifacts can be cached aggressively
   <FilesMatch "\.(unityweb|wasm|data)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "^[0-9a-f]{30,64}\.(data|wasm|framework\.js)\.unityweb$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # Always serve fresh catalog & entry HTML
-  <FilesMatch "^(index\.html|games\.json|ads\.txt)$">
+  <FilesMatch "\.cgz(\.part[0-9]+)?$">
+    Header set Cache-Control "public, max-age=86400, no-transform"
+  </FilesMatch>
+
+  # Revalidate the game catalog and entry pages.
+  <FilesMatch "^(index\.html|games\.json|cg-loader\.js|ads\.txt)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 
   # Thumbnails and static UI assets
-  <FilesMatch "\.(svg|png|ico|css)$">
+  <FilesMatch "\.(svg|png|webp|ico|css)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
 </IfModule>

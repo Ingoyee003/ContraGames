@@ -27,6 +27,7 @@
     <div id="loading" role="status"><div class="mark">↑</div><div class="brand">HI / LO</div><div class="sub">One more card.</div><div class="track"><div id="progress"></div></div><div id="error"></div></div>
     <div id="resume">Paused<br><small>Return to your next move.</small></div>
   </main>
+  <script src="../../js/cg-loader.js?v=2"></script>
   <script>
     const canvas = document.querySelector('#unity-canvas');
     const buildUrl = 'Build';
@@ -36,7 +37,7 @@
       codeUrl: buildUrl + '/Build.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: 'Little Instinct Studio', productName: 'Hi Lo Endless', productVersion: '1.0.0',
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      devicePixelRatio: ContraWebGL.renderPixelRatio(),
       autoSyncPersistentDataPath: true,
       matchWebGLToCanvasSize: true,
       showBanner: (message, type) => { if(type==='error') document.querySelector('#error').textContent=message; }

@@ -1,134 +1,140 @@
-/* ContraGames Universal WebGL Compressed Loader + Browser Cache API
-   - Fetches .cgz (gzip) chunks in parallel with live byte progress
-   - Streams through native DecompressionStream('gzip')
-   - Caches decompressed payloads in Browser Cache API (cg-webgl-v1) for instant repeat loads
-   - Serves Blob URLs with exact MIME types (application/wasm -> zero MIME warnings!) */
+/* ContraGames Unity WebGL loader for raw gzip builds on static hosts. */
 window.ContraWebGL = (function () {
-  const CACHE_NAME = 'cg-webgl-v1';
+  const cacheName = 'cg-webgl-v1';
+  const assetTypes = {
+    framework: 'application/javascript',
+    data: 'application/octet-stream',
+    wasm: 'application/wasm'
+  };
 
-  async function fetchOne(url, onBytes) {
-    const res = await fetch(url, { cache: 'default' });
-    if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url);
-    if (!res.body || !res.body.getReader) {
-      const buf = new Uint8Array(await res.arrayBuffer());
-      if (onBytes) onBytes(buf.byteLength);
-      return buf;
-    }
-    const reader = res.body.getReader();
-    const chunks = [];
-    let total = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      total += value.byteLength;
-      if (onBytes) onBytes(value.byteLength);
-    }
-    const out = new Uint8Array(total);
-    let offset = 0;
-    for (const c of chunks) { out.set(c, offset); offset += c.byteLength; }
-    return out;
+  function renderPixelRatio() {
+    const device = new URLSearchParams(location.search).get('device');
+    const mobile = device === 'mobile' || (device !== 'desktop' && matchMedia('(pointer: coarse)').matches);
+    return Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
   }
 
-  async function gunzipBytes(gzBytes) {
-    if (typeof DecompressionStream !== 'function') {
-      throw new Error('This browser does not support gzip DecompressionStream.');
+  async function fetchPart(path, version, signal) {
+    const url = new URL(path, location.href);
+    if (version) url.searchParams.set('v', version);
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status + ' loading ' + path);
     }
-    const ds = new DecompressionStream('gzip');
-    const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    if (!response.body) throw new Error('Empty response loading ' + path);
+    return response.body;
   }
 
-  async function loadAsset(spec, onProgress) {
-    const baseKey = new URL(spec.urls[0], location.href).href;
-    const cacheKey = spec.hash ? baseKey + '?h=' + spec.hash : baseKey;
-    let cache = null;
-    try { cache = await caches.open(CACHE_NAME); } catch {}
+  function readParts(streams, onBytes) {
+    let index = 0;
+    let reader;
+    return new ReadableStream({
+      async pull(controller) {
+        while (index < streams.length) {
+          reader ??= streams[index].getReader();
+          const { done, value } = await reader.read();
+          if (!done) {
+            onBytes(value.byteLength);
+            controller.enqueue(value);
+            return;
+          }
+          reader.releaseLock();
+          reader = undefined;
+          index++;
+        }
+        controller.close();
+      },
+      cancel(reason) {
+        return reader?.cancel(reason);
+      }
+    });
+  }
 
+  async function loadAsset(spec, mime, cache, signal, onBytes) {
+    const cacheKey = new URL(spec.urls[0], location.href);
+    if (spec.hash) cacheKey.searchParams.set('h', spec.hash);
     if (cache) {
       try {
         const hit = await cache.match(cacheKey);
         if (hit) {
-          const buf = await hit.arrayBuffer();
-          if (onProgress) onProgress(spec.size || 1);
-          return URL.createObjectURL(new Blob([buf], { type: spec.mime }));
+          const blob = await hit.blob();
+          onBytes(spec.size || 1);
+          return blob;
         }
       } catch {}
     }
 
-    const parts = await Promise.all(spec.urls.map(u => fetchOne(u, onProgress)));
-    let combined;
-    if (parts.length === 1) {
-      combined = parts[0];
-    } else {
-      const len = parts.reduce((s, p) => s + p.byteLength, 0);
-      combined = new Uint8Array(len);
-      let off = 0;
-      for (const p of parts) { combined.set(p, off); off += p.byteLength; }
-    }
-
-    const raw = await gunzipBytes(combined);
-    if (cache) {
-      try {
-        await cache.put(cacheKey, new Response(raw, { headers: { 'Content-Type': spec.mime } }));
-      } catch {}
-    }
-    return URL.createObjectURL(new Blob([raw], { type: spec.mime }));
+    const parts = await Promise.all(spec.urls.map(path => fetchPart(path, spec.hash, signal)));
+    const decoded = readParts(parts, onBytes).pipeThrough(new DecompressionStream('gzip'));
+    const blob = await new Response(decoded, { headers: { 'Content-Type': mime } }).blob();
+    if (cache) cache.put(cacheKey, new Response(blob)).catch(() => {});
+    return blob;
   }
 
   async function loadBuild(manifest, onProgress) {
-    const totalBytes = (manifest.framework.size || 0) + (manifest.data.size || 0) + (manifest.wasm.size || 0) || 1;
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('Update your browser to play this game. Gzip streaming is required.');
+    }
+
+    let cache;
+    try { cache = await caches.open(cacheName); } catch {}
+
+    const names = Object.keys(assetTypes);
+    const totalBytes = names.reduce((size, name) => size + (manifest[name].size || 0), 0) || 1;
+    const abort = new AbortController();
     let loaded = 0;
-    const tick = (delta) => {
+    let percent = 0;
+    const tick = delta => {
       loaded += delta;
-      if (onProgress) onProgress(Math.min(0.85, (loaded / totalBytes) * 0.85));
+      const next = Math.min(84, Math.floor(loaded * 85 / totalBytes));
+      if (next > percent) {
+        percent = next;
+        onProgress?.(percent / 100);
+      }
     };
 
-    const [frameworkUrl, dataUrl, codeUrl] = await Promise.all([
-      loadAsset({ urls: manifest.framework.urls, mime: 'application/javascript', size: manifest.framework.size, hash: manifest.framework.hash }, tick),
-      loadAsset({ urls: manifest.data.urls, mime: 'application/octet-stream', size: manifest.data.size, hash: manifest.data.hash }, tick),
-      loadAsset({ urls: manifest.wasm.urls, mime: 'application/wasm', size: manifest.wasm.size, hash: manifest.wasm.hash }, tick)
-    ]);
+    let blobs;
+    try {
+      blobs = await Promise.all(names.map(name => loadAsset(manifest[name], assetTypes[name], cache, abort.signal, tick)));
+    } catch (error) {
+      abort.abort();
+      throw error;
+    }
 
+    onProgress?.(0.85);
+    const [frameworkUrl, dataUrl, codeUrl] = blobs.map(blob => URL.createObjectURL(blob));
     return {
       frameworkUrl,
       dataUrl,
       codeUrl,
       revoke() {
-        try { URL.revokeObjectURL(frameworkUrl); } catch {}
-        try { URL.revokeObjectURL(dataUrl); } catch {}
-        try { URL.revokeObjectURL(codeUrl); } catch {}
+        URL.revokeObjectURL(frameworkUrl);
+        URL.revokeObjectURL(dataUrl);
+        URL.revokeObjectURL(codeUrl);
       }
     };
   }
 
   async function launch(canvas, config, onProgress, manifest) {
     const urls = await loadBuild(manifest, onProgress);
-    const patched = Object.assign({}, config, {
+    const patched = {
+      ...config,
+      devicePixelRatio: Math.min(config.devicePixelRatio ?? Infinity, renderPixelRatio()),
       frameworkUrl: urls.frameworkUrl,
       dataUrl: urls.dataUrl,
-      codeUrl: urls.codeUrl
-    });
-    const origBanner = patched.showBanner;
-    patched.showBanner = function (msg, type) {
-      if (type === 'warning') {
-        console.warn('[WebGL]', msg);
-        return;
+      codeUrl: urls.codeUrl,
+      showBanner(message, type) {
+        if (type === 'warning') console.warn('[WebGL]', message);
+        else config.showBanner?.(message, type);
       }
-      if (typeof origBanner === 'function') origBanner(msg, type);
     };
-
     try {
-      const instance = await window.createUnityInstance(canvas, patched, function (p) {
-        if (onProgress) onProgress(0.85 + p * 0.15);
+      return await window.createUnityInstance(canvas, patched, progress => {
+        onProgress?.(0.85 + progress * 0.15);
       });
+    } finally {
       urls.revoke();
-      return instance;
-    } catch (err) {
-      urls.revoke();
-      throw err;
     }
   }
 
-  return { loadBuild, launch };
+  return { launch, loadBuild, renderPixelRatio };
 })();

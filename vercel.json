@@ -1,9 +1,16 @@
 {
   "headers": [
     {
-      "source": "/games/(.*)/Build/(.*)",
+      "source": "/games/(.*)/Build/([0-9a-f]{30,64})\\.(data|wasm|framework\\.js)\\.unityweb",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/games/(.*)/Build/(.*)\\.cgz(\\.part[0-9]+)?",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, no-transform" }
       ]
     },
     {

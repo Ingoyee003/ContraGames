@@ -526,7 +526,7 @@
         const sep = g.src.includes('?') ? '&' : '?';
         iframe.src = `${g.src}${sep}device=${CURRENT_DEVICE}`;
         iframe.title = g.title;
-        iframe.allow = 'fullscreen; gamepad; autoplay; gyroscope; accelerometer';
+        iframe.allow = "fullscreen; gamepad; autoplay; gyroscope; accelerometer; focus-without-user-activation 'self'";
         iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-popups');
         iframe.addEventListener('load', () => {
           try { iframe.contentWindow.postMessage({ type: 'cg-device', device: CURRENT_DEVICE }, '*'); } catch {}
