@@ -14,6 +14,19 @@
       ]
     },
     {
+      "source": "/games/(.*)/Build/(.*)\\.unityweb",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, no-transform" }
+      ]
+    },
+    {
+      "source": "/(sw\\.js|js/cg-loader\\.js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
       "source": "/games.json",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }

@@ -268,7 +268,50 @@
       e.stopPropagation();
       toggleFav(g.id);
     });
+    const triggerWarm = () => warmGame(g);
+    card.addEventListener('pointerenter', triggerWarm, { once: true });
+    card.addEventListener('touchstart', triggerWarm, { passive: true, once: true });
+    card.addEventListener('focusin', triggerWarm, { once: true });
     return card;
+  }
+
+  const PREWARM_PRIORITY = ['crash', 'bull-ride', 'bottle-flip', 'ball-sort-up', 'bubble-pop', 'geometry-dash', 'coin-flip', 'hi-lo', 'dice', 'drop-stack', 'flappy-bird', 'minegrid', 'fruit-ninja'];
+  let prewarmAbort = null;
+  let prewarmTimer = null;
+
+  function canPrewarm() {
+    const c = navigator.connection;
+    if (c && (c.saveData || c.effectiveType === '2g' || c.effectiveType === 'slow-2g')) return false;
+    return Boolean(window.ContraWebGL && typeof DecompressionStream === 'function');
+  }
+
+  function pausePrewarm() {
+    if (prewarmTimer) { clearTimeout(prewarmTimer); prewarmTimer = null; }
+    if (prewarmAbort) { prewarmAbort.abort(); prewarmAbort = null; }
+  }
+
+  function warmGame(g) {
+    if (!g || g.status !== 'live' || !g.src || !canPrewarm()) return;
+    if (!prewarmAbort || prewarmAbort.signal.aborted) prewarmAbort = new AbortController();
+    window.ContraWebGL.prewarm(g.src, { signal: prewarmAbort.signal });
+  }
+
+  function scheduleIdleWarm() {
+    pausePrewarm();
+    if (!canPrewarm() || !MANIFEST.length || location.hash.startsWith('#play-')) return;
+    prewarmTimer = setTimeout(async () => {
+      if (location.hash.startsWith('#play-')) return;
+      const ctrl = new AbortController();
+      prewarmAbort = ctrl;
+      const queueIds = [...new Set([...recent, ...PREWARM_PRIORITY])];
+      for (const id of queueIds) {
+        if (ctrl.signal.aborted || location.hash.startsWith('#play-')) break;
+        const g = findById(id);
+        if (g && g.status === 'live' && g.src) {
+          await window.ContraWebGL.prewarm(g.src, { signal: ctrl.signal });
+        }
+      }
+    }, 900);
   }
 
   function genreCounts(pool) {
@@ -443,6 +486,7 @@
 
   /* ---------- Game Player & Detail Page ---------- */
   function renderGame(g) {
+    pausePrewarm();
     syncSidebar();
     const isLive = g.status === 'live' && !!g.src;
     if (isLive && !g.isPreview) {
@@ -522,16 +566,26 @@
     function mountStage() {
       stage.innerHTML = '';
       if (isLive) {
+        const boot = document.createElement('div');
+        boot.className = 'stage-boot';
+        boot.innerHTML = `
+          ${g.thumb ? `<img class="stage-boot-bg" src="${esc(g.thumb)}" alt="" aria-hidden="true">` : ''}
+          <div class="stage-boot-pill">
+            <span class="stage-boot-dot" aria-hidden="true"></span>
+            <strong>Launching ${esc(g.title)}…</strong>
+          </div>`;
+
         const iframe = document.createElement('iframe');
         const sep = g.src.includes('?') ? '&' : '?';
         iframe.src = `${g.src}${sep}device=${CURRENT_DEVICE}`;
         iframe.title = g.title;
-        iframe.allow = "fullscreen; gamepad; autoplay; gyroscope; accelerometer; focus-without-user-activation 'self'";
-        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-popups');
+        iframe.allow = 'fullscreen; gamepad; autoplay; gyroscope; accelerometer';
         iframe.addEventListener('load', () => {
+          boot.classList.add('done');
+          setTimeout(() => boot.remove(), 220);
           try { iframe.contentWindow.postMessage({ type: 'cg-device', device: CURRENT_DEVICE }, '*'); } catch {}
         });
-        stage.appendChild(iframe);
+        stage.append(iframe, boot);
         return;
       }
       stage.innerHTML = `
@@ -879,6 +933,10 @@
     initAds(sideAd);
   }
 
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
   syncBadges();
   route();
 
@@ -892,6 +950,7 @@
       pruneSavedState();
       syncBadges();
       route();
+      scheduleIdleWarm();
     } catch {}
   })();
 })();

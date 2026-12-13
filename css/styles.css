@@ -769,8 +769,52 @@ button { cursor: pointer; }
   width: 100%;
   height: min(76dvh, 680px);
   border: 0;
-  background: #000;
+  background: #050c17;
 }
+.stage-boot {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  background: #060e1a;
+  transition: opacity .22s ease;
+  pointer-events: none;
+}
+.stage-boot.done { opacity: 0; }
+.stage-boot-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.45) saturate(1.2);
+  transform: scale(1.08);
+}
+.stage-boot-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(8, 20, 38, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(145, 238, 255, 0.32);
+  box-shadow: var(--glass-inset), 0 12px 28px rgba(0, 0, 0, 0.4);
+  font: 700 13px/1 var(--f-display);
+  color: #f4fbff;
+}
+.stage-boot-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--aqua);
+  box-shadow: 0 0 12px var(--aqua);
+  animation: cg-pulse .9s ease-in-out infinite alternate;
+}
+@keyframes cg-pulse { from { opacity: .45; transform: scale(.85); } to { opacity: 1; transform: scale(1.15); } }
 .stage-shell.phone-bezel {
   max-width: 410px;
   height: 680px;
