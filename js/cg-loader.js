@@ -48,6 +48,17 @@ window.ContraWebGL = (function () {
       return fetchOk(originUrl.href, outerSignal);
     }
 
+    // Hostinger's proxy/hcdn responds with headers fast enough to beat a timer,
+    // then throttles throughput & runs JS challenges, so use jsDelivr CDN first there
+    // with same-origin as automatic fallback.
+    const host = location.hostname.toLowerCase();
+    if (host === 'contragames.online' || host === 'www.contragames.online') {
+      return fetchOk(cdnUrl, outerSignal).catch(err => {
+        if (outerSignal?.aborted) throw err;
+        return fetchOk(originUrl.href, outerSignal);
+      });
+    }
+
     return new Promise((resolve, reject) => {
       if (outerSignal?.aborted) {
         reject(new DOMException('Aborted', 'AbortError'));

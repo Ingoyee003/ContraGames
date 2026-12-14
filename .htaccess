@@ -35,13 +35,17 @@
     Header set Cache-Control "public, max-age=86400, no-transform"
   </FilesMatch>
 
-  # Revalidate the game catalog, service worker, loader, and entry pages.
-  <FilesMatch "^(index\.html|games\.json|cg-loader\.js|sw\.js|ads\.txt)$">
-    Header set Cache-Control "no-cache, must-revalidate"
+  # Thumbnails, loader scripts, and static UI assets
+  <FilesMatch "\.(svg|png|webp|ico|css|js)$">
+    Header set Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
   </FilesMatch>
 
-  # Thumbnails and static UI assets
-  <FilesMatch "\.(svg|png|webp|ico|css)$">
-    Header set Cache-Control "public, max-age=86400"
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "public, max-age=120, stale-while-revalidate=86400"
+  </FilesMatch>
+
+  # Revalidate catalog, service worker, and loader immediately (must follow generic .js rule).
+  <FilesMatch "^(games\.json|cg-loader\.js|sw\.js|ads\.txt)$">
+    Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
