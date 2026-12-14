@@ -275,7 +275,7 @@
     return card;
   }
 
-  const PREWARM_PRIORITY = ['crash', 'bull-ride', 'bottle-flip', 'ball-sort-up', 'bubble-pop', 'geometry-dash', 'coin-flip', 'hi-lo', 'dice', 'drop-stack', 'flappy-bird', 'minegrid', 'fruit-ninja'];
+  const PREWARM_PRIORITY = ['crash', 'bottle-flip', 'bull-ride', 'ball-sort-up', 'bubble-pop', 'geometry-dash', 'coin-flip', 'drop-stack', 'flappy-bird', 'dice', 'hi-lo', 'minegrid', 'fruit-ninja'];
   let prewarmAbort = null;
   let prewarmTimer = null;
 
@@ -311,7 +311,7 @@
           await window.ContraWebGL.prewarm(g.src, { signal: ctrl.signal });
         }
       }
-    }, 900);
+    }, 150);
   }
 
   function genreCounts(pool) {
