@@ -900,6 +900,152 @@
   });
   addEventListener('focus', syncFromStorage);
 
+  /* ---------- About, Privacy Policy, Terms & Contact Pages ---------- */
+  const INFO_PAGES = {
+    about: {
+      eyebrow: 'CONTRA GAMES · CONTRADOX',
+      title: 'About ContraGames',
+      lead: 'ContraGames (contragames.online) is an instant-play browser gaming platform operated by Contradox, delivering lightweight WebGL arcade, puzzle, racing, and skill games directly on desktop and mobile with zero app installs.',
+      sections: [
+        {
+          h: 'Built for Instant Browser Play',
+          p: 'Every game on ContraGames runs directly in your browser using HTML5 and WebGL with adaptive desktop keyboard/mouse controls and mobile touch controls.'
+        },
+        {
+          h: 'Operated by Contradox',
+          p: 'ContraGames is designed, maintained, and published by Contradox. For partnerships, game inquiries, or support, visit <a href="https://contradox.tech" target="_blank" rel="noopener noreferrer">contradox.tech</a> or reach out via our <a href="#contact">Contact page</a>.'
+        }
+      ]
+    },
+    privacy: {
+      eyebrow: 'LEGAL · CONTRAGAMES.ONLINE',
+      title: 'Privacy Policy',
+      lead: 'Last updated: December 15, 2026. This Privacy Policy explains how ContraGames (operated by Contradox) handles browser storage, analytics, and third-party advertising on contragames.online.',
+      sections: [
+        {
+          h: '1. Local Browser Storage & Game Cache',
+          p: 'ContraGames does not require account registration or store personal profiles on our servers. Preferences such as Saved games, Continue Playing history, upvotes, and Light/Dark theme are saved locally in your browser (localStorage), and game assets may be cached in browser storage (CacheStorage / Service Worker) to make reloads faster.'
+        },
+        {
+          h: '2. Google AdSense & Advertising Cookies',
+          p: 'We use Google AdSense (publisher ca-pub-5555588461149380) to display advertisements. Third-party vendors, including Google, use cookies to serve ads based on a user\'s prior visits to this website or other websites. Google\'s use of advertising cookies enables it and its partners to serve ads based on your visit to contragames.online and/or other sites on the Internet.'
+        },
+        {
+          h: '3. Opting Out of Personalized Advertising',
+          p: 'You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or review how Google uses data at <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google Advertising Policies</a>.'
+        },
+        {
+          h: '4. Server & CDN Logs & Contact',
+          p: 'Our hosting and content delivery providers process standard technical request metadata (such as IP address and browser user-agent) solely for security and content delivery. For privacy questions, email <a href="mailto:contradox.tech@gmail.com">contradox.tech@gmail.com</a>.'
+        }
+      ]
+    },
+    terms: {
+      eyebrow: 'LEGAL · CONTRAGAMES.ONLINE',
+      title: 'Terms of Use',
+      lead: 'Last updated: December 15, 2026. By accessing and playing games on contragames.online, you agree to these Terms of Use.',
+      sections: [
+        {
+          h: '1. Platform Use',
+          p: 'Games on ContraGames are provided free of charge for personal, non-commercial entertainment. Automated scraping, abusive traffic, or attempts to interfere with platform infrastructure or advertising delivery are prohibited.'
+        },
+        {
+          h: '2. Intellectual Property',
+          p: 'All ContraGames branding, web design, and Contradox game titles remain the property of Contradox and their respective creators. No license is granted to redistribute or mirror the hosted game builds.'
+        },
+        {
+          h: '3. Disclaimer',
+          p: 'The website and games are provided "as is" without warranties of uninterrupted availability or compatibility across every device or browser.'
+        },
+        {
+          h: '4. Contact',
+          p: 'Questions regarding these terms may be sent to <a href="mailto:contradox.tech@gmail.com">contradox.tech@gmail.com</a> or via <a href="https://contradox.tech" target="_blank" rel="noopener noreferrer">contradox.tech</a>.'
+        }
+      ]
+    },
+    contact: {
+      eyebrow: 'CONTRADOX · OFFICIAL CHANNELS',
+      title: 'Contact Contradox',
+      lead: 'Have feedback, bug reports, business inquiries, or game publishing requests for ContraGames? Reach the Contradox team directly through any of our official channels below.',
+      cards: [
+        {
+          label: 'Website',
+          value: 'contradox.tech',
+          href: 'https://contradox.tech',
+          external: true
+        },
+        {
+          label: 'Email',
+          value: 'contradox.tech@gmail.com',
+          href: 'mailto:contradox.tech@gmail.com',
+          external: false
+        },
+        {
+          label: 'LinkedIn',
+          value: 'linkedin.com/company/contradox',
+          href: 'https://www.linkedin.com/company/contradox',
+          external: true
+        },
+        {
+          label: 'Facebook',
+          value: 'Contradox on Facebook',
+          href: 'https://www.facebook.com/profile.php?id=61575763058845&rdid=earWLVgBex51E7Cg&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Hzu9ZY71p%2F#',
+          external: true
+        }
+      ]
+    }
+  };
+
+  function renderInfoPage(slug) {
+    pausePrewarm();
+    state.view = slug;
+    syncSidebar();
+    const page = INFO_PAGES[slug];
+    if (!page) { renderHome(); return; }
+
+    app.innerHTML = `
+      <div class="info-page">
+        <div class="crumbs">
+          <a href="#home">Games</a>
+          <span>/</span>
+          <span>${esc(page.title)}</span>
+        </div>
+
+        <section class="info-hero">
+          <span class="badge-tag accent">${esc(page.eyebrow)}</span>
+          <h1>${esc(page.title)}</h1>
+          <p>${esc(page.lead)}</p>
+        </section>
+
+        ${page.cards ? `
+          <div class="contact-grid">
+            ${page.cards.map(c => `
+              <a class="contact-card" href="${esc(c.href)}"${c.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+                <span class="contact-label">${esc(c.label)}</span>
+                <strong>${esc(c.value)}</strong>
+              </a>`).join('')}
+          </div>` : ''}
+
+        ${page.sections ? `
+          <div class="legal-stack">
+            ${page.sections.map(s => `
+              <article class="legal-card">
+                <h2>${esc(s.h)}</h2>
+                <p>${s.p}</p>
+              </article>`).join('')}
+          </div>` : ''}
+
+        <div class="info-foot-nav">
+          <a class="btn-secondary" href="#home">Back to All Games</a>
+          <a class="btn-secondary" href="#about">About</a>
+          <a class="btn-secondary" href="#privacy">Privacy Policy</a>
+          <a class="btn-secondary" href="#terms">Terms</a>
+          <a class="btn-secondary" href="#contact">Contact</a>
+        </div>
+      </div>
+    `;
+  }
+
   /* ---------- Router & Boot ---------- */
   function route() {
     qDrop.hidden = true;
@@ -908,6 +1054,8 @@
     if (h === 'studio') {
       state.view = 'studio';
       renderStudio();
+    } else if (INFO_PAGES[h]) {
+      renderInfoPage(h);
     } else if (h.startsWith('play-')) {
       const g = findById(h.slice(5));
       if (g) renderGame(g);

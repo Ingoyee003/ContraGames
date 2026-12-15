@@ -1,5 +1,5 @@
 /* ContraGames Service Worker — 0ms Shell + Game HTML + Loader + Cover Cache */
-const SHELL_CACHE = 'cg-shell-v4';
+const SHELL_CACHE = 'cg-shell-v5';
 
 function isShellAsset(pathname) {
   if (pathname === '/' || pathname.endsWith('/index.html')) return true;
