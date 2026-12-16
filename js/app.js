@@ -275,7 +275,7 @@
     return card;
   }
 
-  const PREWARM_PRIORITY = ['crash', 'bottle-flip', 'bull-ride', 'ball-sort-up', 'bubble-pop', 'geometry-dash', 'coin-flip', 'drop-stack', 'flappy-bird', 'dice', 'hi-lo', 'minegrid', 'fruit-ninja'];
+  const PREWARM_PRIORITY = ['crash', 'bottle-flip', 'bull-ride', 'knife-hit', 'ball-sort-up', 'bubble-pop', 'hole-arena', 'egg-drop', 'geometry-dash', 'hydraulic-press', 'pegrush', 'coin-flip', 'drop-stack', 'flappy-bird', 'dice', 'hi-lo', 'minegrid', 'fruit-ninja'];
   let prewarmAbort = null;
   let prewarmTimer = null;
 
