@@ -268,16 +268,20 @@
       e.stopPropagation();
       toggleFav(g.id);
     });
-    const triggerWarm = () => warmGame(g);
-    card.addEventListener('pointerenter', triggerWarm, { once: true });
-    card.addEventListener('touchstart', triggerWarm, { passive: true, once: true });
-    card.addEventListener('focusin', triggerWarm, { once: true });
+    let dwellTimer = null;
+    card.addEventListener('pointerenter', () => {
+      if (dwellTimer) clearTimeout(dwellTimer);
+      dwellTimer = setTimeout(() => warmGame(g), 220);
+    });
+    card.addEventListener('pointerleave', () => {
+      if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; }
+      pausePrewarm();
+    });
+    card.addEventListener('focusin', () => warmGame(g, true));
     return card;
   }
 
-  const PREWARM_PRIORITY = ['crash', 'bottle-flip', 'bull-ride', 'knife-hit', 'ball-sort-up', 'bubble-pop', 'hole-arena', 'egg-drop', 'geometry-dash', 'hydraulic-press', 'pegrush', 'coin-flip', 'drop-stack', 'flappy-bird', 'dice', 'hi-lo', 'minegrid', 'fruit-ninja'];
   let prewarmAbort = null;
-  let prewarmTimer = null;
 
   function canPrewarm() {
     const c = navigator.connection;
@@ -286,32 +290,18 @@
   }
 
   function pausePrewarm() {
-    if (prewarmTimer) { clearTimeout(prewarmTimer); prewarmTimer = null; }
     if (prewarmAbort) { prewarmAbort.abort(); prewarmAbort = null; }
   }
 
-  function warmGame(g) {
+  function warmGame(g, shellOnly = false) {
     if (!g || g.status !== 'live' || !g.src || !canPrewarm()) return;
-    if (!prewarmAbort || prewarmAbort.signal.aborted) prewarmAbort = new AbortController();
-    window.ContraWebGL.prewarm(g.src, { signal: prewarmAbort.signal });
+    pausePrewarm();
+    prewarmAbort = new AbortController();
+    window.ContraWebGL.prewarm(g.src, { signal: prewarmAbort.signal, shellOnly });
   }
 
   function scheduleIdleWarm() {
-    pausePrewarm();
-    if (!canPrewarm() || !MANIFEST.length || location.hash.startsWith('#play-')) return;
-    prewarmTimer = setTimeout(async () => {
-      if (location.hash.startsWith('#play-')) return;
-      const ctrl = new AbortController();
-      prewarmAbort = ctrl;
-      const queueIds = [...new Set([...recent, ...PREWARM_PRIORITY])];
-      for (const id of queueIds) {
-        if (ctrl.signal.aborted || location.hash.startsWith('#play-')) break;
-        const g = findById(id);
-        if (g && g.status === 'live' && g.src) {
-          await window.ContraWebGL.prewarm(g.src, { signal: ctrl.signal });
-        }
-      }
-    }, 150);
+    // Only preload on explicit card hover/focus so background downloads never choke the clicked game.
   }
 
   function genreCounts(pool) {
@@ -575,14 +565,21 @@
             <strong>Launching ${esc(g.title)}…</strong>
           </div>`;
 
+        const clearBoot = () => {
+          if (boot.classList.contains('done')) return;
+          boot.classList.add('done');
+          setTimeout(() => boot.remove(), 220);
+        };
+        const bootCap = setTimeout(clearBoot, 450);
+
         const iframe = document.createElement('iframe');
         const sep = g.src.includes('?') ? '&' : '?';
         iframe.src = `${g.src}${sep}device=${CURRENT_DEVICE}`;
         iframe.title = g.title;
         iframe.allow = 'fullscreen; gamepad; autoplay; gyroscope; accelerometer';
         iframe.addEventListener('load', () => {
-          boot.classList.add('done');
-          setTimeout(() => boot.remove(), 220);
+          clearTimeout(bootCap);
+          clearBoot();
           try { iframe.contentWindow.postMessage({ type: 'cg-device', device: CURRENT_DEVICE }, '*'); } catch {}
         });
         stage.append(iframe, boot);
@@ -1057,9 +1054,16 @@
     } else if (INFO_PAGES[h]) {
       renderInfoPage(h);
     } else if (h.startsWith('play-')) {
-      const g = findById(h.slice(5));
-      if (g) renderGame(g);
-      else renderHome();
+      const id = h.slice(5);
+      const g = findById(id);
+      if (g) {
+        renderGame(g);
+      } else if (!MANIFEST.length) {
+        syncSidebar();
+        app.innerHTML = '<div class="stage-shell"><div class="stage-boot"><div class="stage-boot-pill"><span class="stage-boot-dot" aria-hidden="true"></span><strong>Loading game…</strong></div></div></div>';
+      } else {
+        renderHome();
+      }
     } else {
       if (['home', 'trending', 'new', 'saved'].includes(h)) state.view = h;
       else if (!h) state.view = 'home';

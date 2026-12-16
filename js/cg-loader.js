@@ -3,6 +3,7 @@ window.ContraWebGL = (function () {
   const CACHE_NAME = 'cg-webgl-v1';
   const CDN_PREFIX = 'https://cdn.jsdelivr.net/gh/Ingoyee003/ContraGames@main';
   const HEDGE_DELAY_MS = 280;
+  const HEADER_TIMEOUT_MS = 8000;
   const CHUNK_TIMEOUT_MS = 25000;
   const ASSET_TYPES = {
     framework: 'application/javascript',
@@ -32,11 +33,20 @@ window.ContraWebGL = (function () {
   }
 
   async function fetchOk(url, signal) {
-    const response = await fetch(url, { signal, mode: 'cors' });
-    if (!response.ok || !response.body) {
-      throw new Error('HTTP ' + response.status + ' loading ' + url);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), HEADER_TIMEOUT_MS);
+    const onAbort = () => ctrl.abort();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    try {
+      const response = await fetch(url, { signal: ctrl.signal, mode: 'cors' });
+      if (!response.ok || !response.body) {
+        throw new Error('HTTP ' + response.status + ' loading ' + url);
+      }
+      return response.body;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
     }
-    return response.body;
   }
 
   function fetchPartStream(path, version, baseHref, outerSignal) {
@@ -325,7 +335,10 @@ window.ContraWebGL = (function () {
       const cache = await openCache();
       if (!cache) return false;
 
-      // Warm assets sequentially in background so we never saturate user bandwidth.
+      // Hover/focus prewarm fetches tiny shell + loader (~45KB) and optionally full build when <16MB.
+      const totalBytes = Object.keys(ASSET_TYPES).reduce((s, n) => s + (manifest[n]?.size || 0), 0);
+      if (opts.shellOnly || totalBytes > 16 * 1024 * 1024) return true;
+
       for (const name of Object.keys(ASSET_TYPES)) {
         if (signal?.aborted) return false;
         const spec = manifest[name];
